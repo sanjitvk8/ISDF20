@@ -8,8 +8,10 @@ import { EvidenceIntake } from "./components/EvidenceIntake";
 import { AIAnalysisDashboard } from "./components/AIAnalysisDashboard";
 import { TimelineReconstruction } from "./components/TimelineReconstruction";
 import { CaseManagement, Column } from "./components/CaseManagement";
-import { ThreatIntelligence } from "./components/ThreatIntelligence";
+// ThreatIntelligence import removed
+import { CreateInvestigationPage } from "./components/CreateInvestigationPage";
 import { ReportGenerator } from "./components/ReportGenerator";
+import { ReportsChooser } from "./components/ReportsChooser";
 import { ChainOfCustody } from "./components/ChainOfCustody";
 import { Settings } from "./components/Settings";
 import { UserManagement } from "./components/UserManagement";
@@ -33,7 +35,7 @@ const initialColumns: Column[] = [
     color: "#00FFFF",
     cases: [
       { id: "FR-1045", title: "Unauthorized Access", severity: "critical", investigator: "Alex Rivera", attachments: 12, comments: 8, date: "2025-10-07" },
-      { id: "FR-1044", title: "Ransomware Threat", severity: "high", investigator: "Jordan Lee", attachments: 7, comments: 5, date: "2025-10-07" },
+  // Threat-related case removed
       { id: "FR-1042", title: "Phishing Campaign", severity: "medium", investigator: "Sam Chen", attachments: 4, comments: 3, date: "2025-10-06" },
     ],
   },
@@ -43,7 +45,7 @@ const initialColumns: Column[] = [
     color: "#FFB800",
     cases: [
       { id: "FR-1040", title: "Data Exfiltration", severity: "high", investigator: "Morgan Taylor", attachments: 9, comments: 6, date: "2025-10-05" },
-      { id: "FR-1038", title: "Insider Threat Analysis", severity: "medium", investigator: "Alex Rivera", attachments: 6, comments: 4, date: "2025-10-04" },
+  // Threat-related case removed
     ],
   },
   {
@@ -69,14 +71,23 @@ const AppContent = () => {
     navigate('/login');
   };
 
-  const handleCreateCase = (caseDetails: { title: string; severity: "critical" | "high" | "medium" | "low" }) => {
+  const handleCreateCase = (caseDetails: { 
+    caseName: string; 
+    caseId: string; 
+    description: string; 
+    assignedInvestigator: string; 
+    priority: "critical" | "high" | "medium" | "low"; 
+    startDate: string; 
+  }) => {
     const newCase = {
-      id: `FR-${Math.floor(Math.random() * 1000) + 1049}`,
-      ...caseDetails,
-      investigator: "Unassigned",
+      id: caseDetails.caseId || `FR-${Math.floor(Math.random() * 1000) + 1049}`,
+      title: caseDetails.caseName,
+      severity: caseDetails.priority,
+      investigator: caseDetails.assignedInvestigator || "Unassigned",
       attachments: 0,
       comments: 0,
-      date: new Date().toISOString().split("T")[0],
+      date: caseDetails.startDate || new Date().toISOString().split("T")[0],
+      description: caseDetails.description,
     };
     const newColumns = columns.map(c => {
       if (c.id === 'new') {
@@ -119,13 +130,15 @@ const AppContent = () => {
         <Route path="/" element={<DashboardLayout onLogout={handleLogout} />}>
           <Route index element={<Navigate to={localStorage.getItem('currentPage') || '/dashboard'} replace />} />
           <Route path="dashboard" element={<DashboardHome onCreateCase={handleCreateCase} />} />
+          <Route path="create-investigation" element={<CreateInvestigationPage onCreateCase={handleCreateCase} />} />
           <Route path="intake" element={<EvidenceIntake />} />
           <Route path="analysis" element={<AIAnalysisDashboard />} />
           <Route path="timeline" element={<TimelineReconstruction />} />
           <Route path="cases" element={<CaseManagement columns={columns} setColumns={setColumns} />} />
           <Route path="cases/:caseId" element={<CaseDetails />} />
-          <Route path="threats" element={<ThreatIntelligence />} />
-          <Route path="reports" element={<ReportGenerator />} />
+          {/* ThreatIntelligence route removed */}
+          <Route path="reports" element={<ReportsChooser columns={columns} />} />
+          <Route path="reports/generate" element={<ReportGenerator />} />
           <Route path="custody" element={<ChainOfCustody />} />
           <Route path="settings" element={<Settings />} />
           <Route path="user-management" element={<UserManagement />} />

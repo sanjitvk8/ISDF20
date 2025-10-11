@@ -179,7 +179,7 @@ export function ChainOfCustody() {
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-sm text-[#8B92A0]">Threat Feed Sync</span>
+                {/* Threat Feed Sync label removed */}
                 <div className="flex items-center gap-2">
                   <div className="w-2 h-2 rounded-full bg-[#00FFB3] animate-pulse" />
                   <span className="text-sm text-[#00FFB3]">Synced</span>

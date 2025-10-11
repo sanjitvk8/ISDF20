@@ -60,7 +60,7 @@ export function Settings() {
               <SelectContent>
                 <SelectItem value="cyber_crime">Cyber Crime Unit</SelectItem>
                 <SelectItem value="incident_response">Incident Response</SelectItem>
-                <SelectItem value="threat_intel">Threat Intelligence</SelectItem>
+                {/* Threat Intelligence select item removed */}
               </SelectContent>
             </Select>
           </div>

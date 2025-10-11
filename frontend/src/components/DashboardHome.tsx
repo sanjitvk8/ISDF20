@@ -4,7 +4,7 @@ import { StatCard } from "./StatCard";
 import { GlowButton } from "./GlowButton";
 import { StatusChip } from "./StatusChip";
 import { motion } from "motion/react";
-import { CreateInvestigationDialog } from "./CreateInvestigationDialog";
+// create-investigation now handled by dedicated route
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { 
   FolderOpen, 
@@ -15,29 +15,29 @@ import {
 } from "lucide-react";
 
 interface DashboardHomeProps {
-  onCreateCase: (caseDetails: { title: string; severity: "critical" | "high" | "medium" | "low" }) => void;
+  onCreateCase: (caseDetails: { 
+    caseName: string; 
+    caseId: string; 
+    description: string; 
+    assignedInvestigator: string; 
+    priority: "critical" | "high" | "medium" | "low";
+    startDate: string;
+  }) => void;
 }
 
 const recentCases = [
   { id: "FR-2025-1045", title: "Unauthorized Access - Finance Server", status: "critical" as const, investigator: "Alex Rivera", date: "2025-10-08", confidence: 94 },
-  { id: "FR-2025-1044", title: "Ransomware Threat Detection", status: "high" as const, investigator: "Jordan Lee", date: "2025-10-07", confidence: 87 },
+  // Threat-related case removed
   { id: "FR-2025-1043", title: "Data Exfiltration Attempt", status: "medium" as const, investigator: "Sam Chen", date: "2025-10-07", confidence: 76 },
   { id: "FR-2025-1042", title: "Phishing Campaign Analysis", status: "low" as const, investigator: "Morgan Taylor", date: "2025-10-06", confidence: 92 },
   { id: "FR-2025-1041", title: "Privilege Escalation", status: "high" as const, investigator: "Alex Rivera", date: "2025-10-06", confidence: 88 },
 ];
 
 export function DashboardHome({ onCreateCase }: DashboardHomeProps) {
-  const [dialogOpen, setDialogOpen] = useState(false);
   const navigate = useNavigate();
-
-  const handleCreateAndNavigate = (details: { title: string; severity: "critical" | "high" | "medium" | "low" }) => {
-    onCreateCase(details);
-    navigate('/cases');
-  };
 
   return (
     <div className="p-6 space-y-6">
-      <CreateInvestigationDialog open={dialogOpen} onOpenChange={setDialogOpen} onCreateCase={handleCreateAndNavigate} />
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <StatCard
@@ -81,7 +81,7 @@ export function DashboardHome({ onCreateCase }: DashboardHomeProps) {
                 style={{ boxShadow: '0 4px 24px rgba(0,255,255,0.15)' }}
               >
                 <DropdownMenuItem
-                  onSelect={() => navigate('/cases')}
+                  onSelect={() => navigate('/create-investigation')}
                   className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-cyan-900/30 transition-colors cursor-pointer"
                 >
                   <Plus className="w-4 h-4 mr-2 text-cyan-400" />

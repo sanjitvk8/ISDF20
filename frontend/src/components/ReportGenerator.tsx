@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { motion } from "motion/react";
 import { FileText, Download, Check, Clock } from "lucide-react";
 import { GlowButton } from "./GlowButton";
@@ -13,7 +14,12 @@ const reportSections = [
 ];
 
 export function ReportGenerator() {
+  const location = useLocation();
+  const state = (location.state || {}) as { caseId?: string };
+  const selectedCaseIdFromState = state.caseId;
+
   const [selectedSections, setSelectedSections] = useState(reportSections.map(s => s.id));
+  const [selectedCaseId] = useState<string | undefined>(selectedCaseIdFromState);
   const [isGenerating, setIsGenerating] = useState(false);
 
   const toggleSection = (sectionId: string) => {

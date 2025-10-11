@@ -74,9 +74,6 @@ export function CaseManagement({ columns, setColumns }: CaseManagementProps) {
           <h2 className="text-[#E6E8EB] mb-2">Case Management</h2>
           <p className="text-sm text-[#8B92A0]">Organize and track investigations</p>
         </div>
-        <button className="px-6 py-3 bg-[#00FFFF] text-[#0D1117] rounded-lg shadow-[0_0_20px_rgba(0,255,255,0.5)] hover:shadow-[0_0_30px_rgba(0,255,255,0.8)] transition-all">
-          Assign Investigator
-        </button>
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">

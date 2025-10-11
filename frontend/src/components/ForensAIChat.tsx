@@ -13,7 +13,7 @@ export function ForensAIChat() {
     "Summarize anomalies",
     "Generate timeline",
     "Explain risk score",
-    "Correlate threats",
+  // Threat correlation removed
   ];
 
   const OLLAMA_URL = 'http://localhost:11434/api/generate';

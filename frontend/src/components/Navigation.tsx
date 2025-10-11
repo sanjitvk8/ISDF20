@@ -19,7 +19,7 @@ const navItems = [
   { to: "/analysis", label: "AI Analysis", icon: Brain },
   { to: "/timeline", label: "Timeline", icon: Clock },
   { to: "/cases", label: "Cases", icon: FolderKanban },
-  { to: "/threats", label: "Threat Intel", icon: Shield },
+  // Threat Intel nav item removed
   { to: "/reports", label: "Reports", icon: FileText },
   { to: "/custody", label: "Custody", icon: Link2 },
 ];

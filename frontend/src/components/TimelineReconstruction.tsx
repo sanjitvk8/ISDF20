@@ -12,7 +12,7 @@ const timelineEvents = [
     severity: "critical" as const,
     device: "prod-server-01",
     user: "unknown",
-    details: "Multiple failed login attempts detected. Source IP flagged in threat intel feeds.",
+  details: "Multiple failed login attempts detected.",
   },
   {
     id: 2,
