@@ -1,20 +1,21 @@
+import { useState } from "react";
 import { StatCard } from "./StatCard";
 import { GlowButton } from "./GlowButton";
 import { StatusChip } from "./StatusChip";
 import { motion } from "motion/react";
+import { CreateInvestigationDialog } from "./CreateInvestigationDialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { 
   FolderOpen, 
-  AlertTriangle, 
   Brain, 
   ListTodo,
   Plus,
-  TrendingUp,
-  Clock,
-  User as UserIcon
+  Upload
 } from "lucide-react";
 
 interface DashboardHomeProps {
   onNavigate: (screen: string) => void;
+  onCreateCase: (caseDetails: { title: string; severity: "critical" | "high" | "medium" | "low" }) => void;
 }
 
 const recentCases = [
@@ -25,24 +26,20 @@ const recentCases = [
   { id: "FR-2025-1041", title: "Privilege Escalation", status: "high" as const, investigator: "Alex Rivera", date: "2025-10-06", confidence: 88 },
 ];
 
-export function DashboardHome({ onNavigate }: DashboardHomeProps) {
+export function DashboardHome({ onNavigate, onCreateCase }: DashboardHomeProps) {
+  const [dialogOpen, setDialogOpen] = useState(false);
+
   return (
     <div className="p-6 space-y-6">
+      <CreateInvestigationDialog open={dialogOpen} onOpenChange={setDialogOpen} onCreateCase={onCreateCase} />
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <StatCard
           title="Total Cases"
           value="1,247"
           icon={FolderOpen}
           trend="+12%"
           color="cyan"
-        />
-        <StatCard
-          title="Critical Alerts"
-          value="23"
-          icon={AlertTriangle}
-          trend="+5 today"
-          color="red"
         />
         <StatCard
           title="AI Confidence"
@@ -63,13 +60,27 @@ export function DashboardHome({ onNavigate }: DashboardHomeProps) {
       {/* Main Content */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Recent Cases Table */}
-        <div className="lg:col-span-2 bg-[rgba(28,31,38,0.6)] backdrop-blur-xl border border-[rgba(0,255,255,0.2)] rounded-2xl p-6">
+        <div className="lg:col-span-3 bg-[rgba(28,31,38,0.6)] backdrop-blur-xl border border-[rgba(0,255,255,0.2)] rounded-2xl p-6">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-[#E6E8EB]">Recent Cases</h3>
-            <GlowButton onClick={() => onNavigate("cases")} variant="primary" className="text-sm px-4 py-2">
-              <Plus className="w-4 h-4 inline mr-2" />
-              New Investigation
-            </GlowButton>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="text-sm px-4 py-2 bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 rounded-md">
+                  <Plus className="w-4 h-4 inline mr-2" />
+                  New
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="bg-[rgba(28,31,38,0.9)] border-[rgba(0,255,255,0.3)] text-white">
+                <DropdownMenuItem onSelect={() => setDialogOpen(true)}>
+                  <Plus className="w-4 h-4 mr-2" />
+                  Create Investigation
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => onNavigate("intake")}>
+                  <Upload className="w-4 h-4 mr-2" />
+                  Upload Evidence
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
 
           <div className="overflow-x-auto">
@@ -115,83 +126,6 @@ export function DashboardHome({ onNavigate }: DashboardHomeProps) {
               </tbody>
             </table>
           </div>
-        </div>
-
-        {/* AI Insights Sidebar */}
-        <div className="space-y-6">
-          {/* AI Insights */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="bg-[rgba(28,31,38,0.6)] backdrop-blur-xl border border-[rgba(122,92,255,0.2)] rounded-2xl p-6 shadow-[0_0_30px_rgba(122,92,255,0.1)]"
-          >
-            <div className="flex items-center gap-2 mb-4">
-              <Brain className="w-5 h-5 text-[#7A5CFF]" />
-              <h3 className="text-[#E6E8EB]">AI Insights</h3>
-            </div>
-            
-            <div className="space-y-4">
-              <div className="p-4 bg-[rgba(122,92,255,0.1)] border border-[rgba(122,92,255,0.3)] rounded-lg">
-                <p className="text-sm text-[#E6E8EB] mb-2">Detected anomalous pattern in finance server logs</p>
-                <p className="text-xs text-[#8B92A0]">Confidence: 94% • 2 hours ago</p>
-              </div>
-              
-              <div className="p-4 bg-[rgba(0,255,255,0.1)] border border-[rgba(0,255,255,0.3)] rounded-lg">
-                <p className="text-sm text-[#E6E8EB] mb-2">5 cases show correlation with known APT28 tactics</p>
-                <p className="text-xs text-[#8B92A0]">Confidence: 87% • 4 hours ago</p>
-              </div>
-              
-              <div className="p-4 bg-[rgba(0,255,179,0.1)] border border-[rgba(0,255,179,0.3)] rounded-lg">
-                <p className="text-sm text-[#E6E8EB] mb-2">Network traffic baseline deviation detected</p>
-                <p className="text-xs text-[#8B92A0]">Confidence: 76% • 6 hours ago</p>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Activity Heatmap */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.2 }}
-            className="bg-[rgba(28,31,38,0.6)] backdrop-blur-xl border border-[rgba(0,255,255,0.2)] rounded-2xl p-6"
-          >
-            <div className="flex items-center gap-2 mb-4">
-              <TrendingUp className="w-5 h-5 text-[#00FFFF]" />
-              <h3 className="text-[#E6E8EB]">Live Activity</h3>
-            </div>
-            
-            <div className="grid grid-cols-7 gap-2">
-              {Array.from({ length: 28 }).map((_, i) => {
-                const intensity = Math.random();
-                const color = 
-                  intensity > 0.7 ? "bg-[#FF3864]" :
-                  intensity > 0.5 ? "bg-[#FFB800]" :
-                  intensity > 0.3 ? "bg-[#00FFFF]" :
-                  "bg-[#2A2D35]";
-                return (
-                  <motion.div
-                    key={i}
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ delay: i * 0.02 }}
-                    className={`aspect-square rounded ${color} hover:opacity-80 cursor-pointer transition-opacity`}
-                    title={`Activity: ${Math.round(intensity * 100)}%`}
-                  />
-                );
-              })}
-            </div>
-            
-            <div className="flex items-center justify-between mt-4 text-xs text-[#8B92A0]">
-              <span>Less</span>
-              <div className="flex gap-1">
-                <div className="w-3 h-3 rounded-sm bg-[#2A2D35]" />
-                <div className="w-3 h-3 rounded-sm bg-[#00FFFF]" />
-                <div className="w-3 h-3 rounded-sm bg-[#FFB800]" />
-                <div className="w-3 h-3 rounded-sm bg-[#FF3864]" />
-              </div>
-              <span>More</span>
-            </div>
-          </motion.div>
         </div>
       </div>
     </div>
