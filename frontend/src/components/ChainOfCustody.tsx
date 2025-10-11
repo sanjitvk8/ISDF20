@@ -187,38 +187,6 @@ export function ChainOfCustody() {
               </div>
             </div>
           </div>
-
-          {/* API Configuration */}
-          <div className="bg-[rgba(28,31,38,0.6)] backdrop-blur-xl border border-[rgba(0,255,255,0.2)] rounded-2xl p-6">
-            <h3 className="text-[#E6E8EB] mb-4">API Configuration</h3>
-            
-            <div className="space-y-3">
-              <div>
-                <label className="block text-sm text-[#8B92A0] mb-2">MITRE ATT&CK API Key</label>
-                <input
-                  type="password"
-                  value="••••••••••••••••"
-                  className="w-full px-4 py-2 bg-[rgba(28,31,38,0.8)] border border-[rgba(0,255,255,0.3)] rounded-lg text-[#E6E8EB] text-sm"
-                  readOnly
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm text-[#8B92A0] mb-2">VirusTotal API Key</label>
-                <input
-                  type="password"
-                  value="••••••••••••••••"
-                  className="w-full px-4 py-2 bg-[rgba(28,31,38,0.8)] border border-[rgba(122,92,255,0.3)] rounded-lg text-[#E6E8EB] text-sm"
-                  readOnly
-                />
-              </div>
-
-              <button className="w-full px-4 py-2 bg-[rgba(0,255,255,0.1)] border border-[rgba(0,255,255,0.3)] rounded-lg text-sm text-[#00FFFF] hover:bg-[rgba(0,255,255,0.2)] transition-colors">
-                Update API Keys
-              </button>
-            </div>
-          </div>
-
           {/* System Status */}
           <div className="bg-[rgba(28,31,38,0.6)] backdrop-blur-xl border border-[rgba(0,255,179,0.2)] rounded-2xl p-6">
             <h3 className="text-[#E6E8EB] mb-4">System Status</h3>
