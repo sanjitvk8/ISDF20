@@ -13,7 +13,11 @@ def analyze_with_gemini(file_content):
         file_content (str): The content of the file to analyze.
 
     Returns:
+<<<<<<< HEAD
         list: A list of dictionaries representing the analysis results.
+=======
+        str: The analysis result from the Gemini API.
+>>>>>>> 43ef7a075a582caba2310b69914abc2f396b14f7
     """
     try:
         api_key = os.getenv("GEMINI_API_KEY")
@@ -21,6 +25,7 @@ def analyze_with_gemini(file_content):
             raise ValueError("GEMINI_API_KEY not found in .env file")
 
         genai.configure(api_key=api_key)
+<<<<<<< HEAD
         model = genai.GenerativeModel('gemini-2.0-flash')
         
         prompt = f"""
@@ -53,6 +58,18 @@ Content:
     except Exception as e:
         print(f"An error occurred during Gemini analysis: {e}")
         return [{"error": str(e)}]
+=======
+        model = genai.GenerativeModel('gemini-pro')
+        
+        prompt = f"Analyze the following file content for security threats, anomalies, and potential IOCs:\n\n{file_content}"
+        
+        response = model.generate_content(prompt)
+        
+        return response.text
+    except Exception as e:
+        print(f"An error occurred during Gemini analysis: {e}")
+        return None
+>>>>>>> 43ef7a075a582caba2310b69914abc2f396b14f7
 
 def get_gemini_analysis(analysis_results):
     """
