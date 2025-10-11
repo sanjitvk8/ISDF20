@@ -104,7 +104,7 @@ export function DashboardHome({ onCreateCase }: DashboardHomeProps) {
                 <tr className="border-b border-[rgba(0,255,255,0.2)]">
                   <th className="text-left py-3 px-4 text-sm text-[#8B92A0]">Case ID</th>
                   <th className="text-left py-3 px-4 text-sm text-[#8B92A0]">Title</th>
-                  <th className="text-left py-3 px-4 text-sm text-[#8B92A0]">Status</th>
+                  <th className="text-left py-3 px-4 text-sm text-[#8B92A0]">Priority</th>
                   <th className="text-left py-3 px-4 text-sm text-[#8B92A0]">Investigator</th>
                 </tr>
               </thead>
