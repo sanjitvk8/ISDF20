@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, jsonify, send_file
+from flask import Flask, request, jsonify, send_file
 import os
 from werkzeug.utils import secure_filename
 from datetime import datetime
@@ -9,7 +9,8 @@ from utils.anomaly_detector import detect_anomalies
 from utils.report_generator import generate_report
 from utils.ml_anomaly_detector import ml_anomaly_detection, pattern_correlation
 from utils.threat_intel import check_ip_reputation
-from utils.advanced_report import create_risk_distribution_chart, generate_executive_summary
+from utils.advanced_report import create_risk_distribution_chart
+from utils.ollama_analyzer import get_ollama_analysis
 import hashlib
 
 # ------------------------------------------------------------
@@ -87,11 +88,6 @@ def check_threat_intel(analysis_results):
 # ------------------------------------------------------------
 # Routes
 # ------------------------------------------------------------
-@app.route('/')
-def index():
-    return render_template('index.html')
-
-
 @app.route('/upload', methods=['POST'])
 def upload_files():
     """Main upload endpoint with advanced analysis"""
@@ -135,13 +131,33 @@ def upload_files():
     # Threat intelligence
     analysis_results['threat_intel'] = check_threat_intel(analysis_results)
 
-    # Generate risk chart
-    chart_path = create_risk_distribution_chart(analysis_results, 'chart.png')
-    analysis_results['chart_url'] = '/static/chart.png' if chart_path else None
+    # Generate risk chart dynamically per-request and embed as base64
+    charts_dir = os.path.join(app.config['UPLOAD_FOLDER'], 'charts')
+    if not os.path.exists(charts_dir):
+        os.makedirs(charts_dir)
 
-    # Executive summary
-    summary = generate_executive_summary(analysis_results)
-    analysis_results['executive_summary'] = summary
+    chart_filename = f"chart_{datetime.now().strftime('%Y%m%d_%H%M%S')}.png"
+    chart_fullpath = os.path.join(charts_dir, chart_filename)
+    chart_path = create_risk_distribution_chart(analysis_results, chart_fullpath)
+    # embed chart as base64 in the JSON response so outputs are dynamic per upload
+    try:
+        import base64
+
+        if chart_path and os.path.exists(chart_path):
+            with open(chart_path, 'rb') as cf:
+                encoded = base64.b64encode(cf.read()).decode('utf-8')
+            analysis_results['chart_base64'] = f"data:image/png;base64,{encoded}"
+            analysis_results['chart_filename'] = chart_filename
+        else:
+            analysis_results['chart_base64'] = None
+            analysis_results['chart_filename'] = None
+    except Exception as e:
+        analysis_results['chart_base64'] = None
+        analysis_results['chart_filename'] = None
+
+    # Get AI-powered analysis from Ollama
+    ollama_insights = get_ollama_analysis(analysis_results)
+    analysis_results.update(ollama_insights)
 
     return jsonify(analysis_results)
 
@@ -151,73 +167,8 @@ def generate_report_endpoint():
     """Generate forensic report (TXT or PDF)"""
     data = request.json
     report_format = data.get('format', 'txt')
-    filename = generate_advanced_txt_report(data)
+    filename = generate_report(data, report_format)
     return send_file(filename, as_attachment=True)
-
-
-# ------------------------------------------------------------
-# Report Generator (TXT)
-# ------------------------------------------------------------
-def generate_advanced_txt_report(analysis_data):
-    """Enhanced text report with all findings"""
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    filename = f'forensic_report_{timestamp}.txt'
-
-    with open(filename, 'w', encoding='utf-8') as f:
-        f.write("=" * 80 + "\n")
-        f.write("COMPREHENSIVE FORENSIC EVIDENCE ANALYSIS REPORT\n")
-        f.write("=" * 80 + "\n\n")
-
-        # Executive Summary
-        f.write(analysis_data.get('executive_summary', 'No summary available'))
-        f.write("\n\n")
-
-        # Files Analyzed
-        f.write("FILES ANALYZED\n")
-        f.write("-" * 80 + "\n")
-        for file_info in analysis_data.get('files_analyzed', []):
-            f.write(f"  Filename: {file_info['filename']}\n")
-            f.write(f"  Type: {file_info['type']}\n")
-            f.write(f"  SHA256: {file_info.get('hash', 'N/A')}\n")
-            f.write(f"  Anomalies: {len(file_info.get('anomalies', []))}\n\n")
-
-        # Detailed Findings
-        all_anomalies = []
-        for file_info in analysis_data.get('files_analyzed', []):
-            all_anomalies.extend(file_info.get('anomalies', []))
-
-        if all_anomalies:
-            f.write("DETAILED FINDINGS\n")
-            f.write("-" * 80 + "\n")
-            for idx, anom in enumerate(all_anomalies, 1):
-                f.write(f"\n{idx}. {anom.get('severity', 'UNKNOWN')} - {anom.get('risk_score', 0):.1f}% Risk\n")
-                f.write(f"   Content: {anom.get('content', anom.get('description', 'N/A'))}\n")
-                if anom.get('flags'):
-                    f.write(f"   Flags: {', '.join(anom.get('flags', []))}\n")
-                if anom.get('ml_flagged'):
-                    f.write(f"   ⚠️  ML Model Flagged as Anomalous\n")
-
-        # ML Insights
-        if analysis_data.get('ml_insights'):
-            f.write("\n\nML-BASED INSIGHTS\n")
-            f.write("-" * 80 + "\n")
-            for insight in analysis_data.get('ml_insights', []):
-                f.write(f"  • {insight.get('description', 'N/A')}\n")
-                f.write(f"    Severity: {insight.get('severity', 'N/A')}\n\n")
-
-        # Threat Intelligence
-        if analysis_data.get('threat_intel'):
-            f.write("\nTHREAT INTELLIGENCE RESULTS\n")
-            f.write("-" * 80 + "\n")
-            for threat in analysis_data.get('threat_intel', []):
-                f.write(f"  • {threat.get('type', 'Unknown')}\n")
-                f.write(f"    Details: {threat.get('details', {})}\n\n")
-
-        f.write("\n" + "=" * 80 + "\n")
-        f.write("END OF REPORT\n")
-        f.write("=" * 80 + "\n")
-
-    return filename
 
 
 # ------------------------------------------------------------
