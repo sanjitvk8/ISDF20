@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { NavLink } from "react-router-dom";
+import { Link } from "lucide-react";
 import { 
   LayoutDashboard, 
   Upload, 
@@ -8,7 +9,8 @@ import {
   FolderKanban, 
   Shield, 
   FileText, 
-  Settings 
+  Settings,
+  Link2
 } from "lucide-react";
 
 const navItems = [
@@ -19,7 +21,7 @@ const navItems = [
   { to: "/cases", label: "Cases", icon: FolderKanban },
   { to: "/threats", label: "Threat Intel", icon: Shield },
   { to: "/reports", label: "Reports", icon: FileText },
-  { to: "/custody", label: "Settings", icon: Settings },
+  { to: "/custody", label: "Custody", icon: Link2 },
 ];
 
 export function Navigation() {
@@ -29,30 +31,32 @@ export function Navigation() {
       animate={{ x: 0, opacity: 1 }}
       className="bg-[rgba(28,31,38,0.6)] backdrop-blur-xl border-r border-[rgba(0,255,255,0.2)] w-64 p-4"
     >
-      <div className="space-y-2">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                `w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-                  isActive
-                    ? "bg-gradient-to-r from-[rgba(0,255,255,0.2)] to-[rgba(122,92,255,0.2)] border border-[#00FFFF] shadow-[0_0_20px_rgba(0,255,255,0.2)]"
-                    : "hover:bg-[rgba(0,255,255,0.05)] border border-transparent"
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <Icon className={`w-5 h-5 ${isActive ? "text-[#00FFFF]" : "text-[#8B92A0]"}`} />
-                  <span className={`text-sm ${isActive ? "text-[#00FFFF]" : "text-[#E6E8EB]"}`}>{item.label}</span>
-                </>
-              )}
-            </NavLink>
-          );
-        })}
+      <div className="flex flex-col h-full">
+        <div className="space-y-2 flex-grow">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  `w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
+                    isActive
+                      ? "bg-gradient-to-r from-[rgba(0,255,255,0.2)] to-[rgba(122,92,255,0.2)] border border-[#00FFFF] shadow-[0_0_20px_rgba(0,255,255,0.2)]"
+                      : "hover:bg-[rgba(0,255,255,0.05)] border border-transparent"
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icon className={`w-5 h-5 ${isActive ? "text-[#00FFFF]" : "text-[#8B92A0]"}`} />
+                    <span className={`text-sm ${isActive ? "text-[#00FFFF]" : "text-[#E6E8EB]"}`}>{item.label}</span>
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
+        </div>
       </div>
     </motion.nav>
   );

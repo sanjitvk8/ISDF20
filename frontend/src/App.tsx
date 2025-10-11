@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
 import { LoginScreen } from "./components/LoginScreen";
 import { MFAScreen } from "./components/MFAScreen";
 import { DashboardLayout } from "./components/DashboardLayout";
@@ -11,6 +11,7 @@ import { CaseManagement, Column } from "./components/CaseManagement";
 import { ThreatIntelligence } from "./components/ThreatIntelligence";
 import { ReportGenerator } from "./components/ReportGenerator";
 import { ChainOfCustody } from "./components/ChainOfCustody";
+import { Settings } from "./components/Settings";
 
 type AuthStep = "login" | "mfa" | "authenticated";
 
@@ -53,16 +54,17 @@ const initialColumns: Column[] = [
   },
 ];
 
-export default function App() {
-  const [authStep, setAuthStep] = useState<AuthStep>("login");
+const AppContent = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [isAuthenticated, setIsAuthenticated] = useState(() => !!localStorage.getItem('authToken'));
   const [columns, setColumns] = useState<Column[]>(initialColumns);
 
-  const handleLogin = () => {
-    setAuthStep("mfa");
-  };
-
-  const handleMfaSuccess = () => {
-    setAuthStep("authenticated");
+  const handleLogout = () => {
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('currentPage');
+    setIsAuthenticated(false);
+    navigate('/login');
   };
 
   const handleCreateCase = (caseDetails: { title: string; severity: "critical" | "high" | "medium" | "low" }) => {
@@ -84,19 +86,36 @@ export default function App() {
     // Navigation will now be handled by the component that calls this.
   };
 
-  if (authStep === "login") {
-    return <LoginScreen onLogin={handleLogin} />;
-  }
+  const handleLogin = () => navigate('/mfa');
 
-  if (authStep === "mfa") {
-    return <MFAScreen onMfaSuccess={handleMfaSuccess} />;
-  }
+  const handleMfaSuccess = () => {
+    const fakeToken = `token_${Date.now()}`;
+    localStorage.setItem('authToken', fakeToken);
+    setIsAuthenticated(true);
+    const lastPage = localStorage.getItem('currentPage') || '/dashboard';
+    navigate(lastPage);
+  };
+
+  // This effect ensures that if the auth token is removed (e.g., from another tab),
+  // the user is logged out.
+  useEffect(() => {
+    const checkAuth = () => {
+      if (!localStorage.getItem('authToken') && isAuthenticated) {
+        handleLogout();
+      }
+    };
+    window.addEventListener('storage', checkAuth);
+    return () => window.removeEventListener('storage', checkAuth);
+  }, [isAuthenticated]);
 
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<DashboardLayout />}>
-          <Route index element={<Navigate to="/dashboard" replace />} />
+    <Routes>
+      <Route path="/login" element={<LoginScreen onLogin={handleLogin} />} />
+      <Route path="/mfa" element={<MFAScreen onMfaSuccess={handleMfaSuccess} />} />
+      
+      {isAuthenticated ? (
+        <Route path="/" element={<DashboardLayout onLogout={handleLogout} />}>
+          <Route index element={<Navigate to={localStorage.getItem('currentPage') || '/dashboard'} replace />} />
           <Route path="dashboard" element={<DashboardHome onCreateCase={handleCreateCase} />} />
           <Route path="intake" element={<EvidenceIntake />} />
           <Route path="analysis" element={<AIAnalysisDashboard />} />
@@ -105,10 +124,20 @@ export default function App() {
           <Route path="threats" element={<ThreatIntelligence />} />
           <Route path="reports" element={<ReportGenerator />} />
           <Route path="custody" element={<ChainOfCustody />} />
-          {/* Fallback route to redirect unknown paths to the dashboard */}
+          <Route path="settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Route>
-      </Routes>
+      ) : (
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      )}
+    </Routes>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppContent />
     </BrowserRouter>
   );
 }
