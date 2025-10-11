@@ -77,19 +77,19 @@ export function DashboardHome({ onCreateCase }: DashboardHomeProps) {
                 </GlowButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent
-                className="min-w-[180px] bg-gradient-to-br from-[#1C1F26] via-[#23263A] to-[#1C1F26] border border-cyan-400 shadow-lg rounded-xl p-2 text-white"
+                className="min-w-[220px] bg-[#1a1d24] border border-cyan-400/50 shadow-lg rounded-xl p-2 text-white z-50"
                 style={{ boxShadow: '0 4px 24px rgba(0,255,255,0.15)' }}
               >
                 <DropdownMenuItem
-                  onSelect={() => setDialogOpen(true)}
-                  className="flex items-center gap-2 px-4 py-3 rounded-lg hover:bg-cyan-900/30 transition-colors cursor-pointer"
+                  onSelect={() => navigate('/cases')}
+                  className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-cyan-900/30 transition-colors cursor-pointer"
                 >
                   <Plus className="w-4 h-4 mr-2 text-cyan-400" />
                   <span className="font-semibold text-cyan-200">Create Investigation</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onSelect={() => navigate("/intake")}
-                  className="flex items-center gap-2 px-4 py-3 rounded-lg hover:bg-cyan-900/30 transition-colors cursor-pointer"
+                  className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-cyan-900/30 transition-colors cursor-pointer"
                 >
                   <Upload className="w-4 h-4 mr-2 text-cyan-400" />
                   <span className="font-semibold text-cyan-200">Upload Evidence</span>
