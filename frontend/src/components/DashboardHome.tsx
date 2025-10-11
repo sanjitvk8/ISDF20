@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { StatCard } from "./StatCard";
 import { GlowButton } from "./GlowButton";
 import { StatusChip } from "./StatusChip";
@@ -14,7 +15,6 @@ import {
 } from "lucide-react";
 
 interface DashboardHomeProps {
-  onNavigate: (screen: string) => void;
   onCreateCase: (caseDetails: { title: string; severity: "critical" | "high" | "medium" | "low" }) => void;
 }
 
@@ -26,12 +26,18 @@ const recentCases = [
   { id: "FR-2025-1041", title: "Privilege Escalation", status: "high" as const, investigator: "Alex Rivera", date: "2025-10-06", confidence: 88 },
 ];
 
-export function DashboardHome({ onNavigate, onCreateCase }: DashboardHomeProps) {
+export function DashboardHome({ onCreateCase }: DashboardHomeProps) {
   const [dialogOpen, setDialogOpen] = useState(false);
+  const navigate = useNavigate();
+
+  const handleCreateAndNavigate = (details: { title: string; severity: "critical" | "high" | "medium" | "low" }) => {
+    onCreateCase(details);
+    navigate('/cases');
+  };
 
   return (
     <div className="p-6 space-y-6">
-      <CreateInvestigationDialog open={dialogOpen} onOpenChange={setDialogOpen} onCreateCase={onCreateCase} />
+      <CreateInvestigationDialog open={dialogOpen} onOpenChange={setDialogOpen} onCreateCase={handleCreateAndNavigate} />
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <StatCard
@@ -75,14 +81,14 @@ export function DashboardHome({ onNavigate, onCreateCase }: DashboardHomeProps) 
                 style={{ boxShadow: '0 4px 24px rgba(0,255,255,0.15)' }}
               >
                 <DropdownMenuItem
-                  onSelect={() => onNavigate("CaseManagement")}
+                  onSelect={() => setDialogOpen(true)}
                   className="flex items-center gap-2 px-4 py-3 rounded-lg hover:bg-cyan-900/30 transition-colors cursor-pointer"
                 >
                   <Plus className="w-4 h-4 mr-2 text-cyan-400" />
                   <span className="font-semibold text-cyan-200">Create Investigation</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  onSelect={() => onNavigate("Evidenceintake.tsx")}
+                  onSelect={() => navigate("/intake")}
                   className="flex items-center gap-2 px-4 py-3 rounded-lg hover:bg-cyan-900/30 transition-colors cursor-pointer"
                 >
                   <Upload className="w-4 h-4 mr-2 text-cyan-400" />
@@ -111,7 +117,7 @@ export function DashboardHome({ onNavigate, onCreateCase }: DashboardHomeProps) 
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: index * 0.1 }}
                     className="border-b border-[rgba(0,255,255,0.1)] hover:bg-[rgba(0,255,255,0.05)] cursor-pointer transition-colors"
-                    onClick={() => onNavigate("analysis")}
+                    onClick={() => navigate("/analysis")}
                   >
                     <td className="py-4 px-4 text-sm text-[#00FFFF]">{caseItem.id}</td>
                     <td className="py-4 px-4 text-sm text-[#E6E8EB]">{caseItem.title}</td>

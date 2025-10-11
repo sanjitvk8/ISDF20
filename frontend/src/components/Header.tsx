@@ -1,11 +1,22 @@
-import { Shield, Bell, Settings, User } from "lucide-react";
+import { Shield, Bell, Settings, User, ChevronRight } from "lucide-react";
 import { motion } from "motion/react";
+import { useLocation, Link } from "react-router-dom";
 
-interface HeaderProps {
-  currentScreen: string;
-}
+const breadcrumbNameMap: Record<string, string> = {
+  "/dashboard": "Dashboard Overview",
+  "/intake": "Evidence Intake",
+  "/analysis": "AI-Powered Analysis",
+  "/timeline": "Timeline Reconstruction",
+  "/cases": "Case Management",
+  "/threats": "Threat Intelligence",
+  "/reports": "Report Generator",
+  "/custody": "Chain of Custody & Settings",
+};
 
-export function Header({ currentScreen }: HeaderProps) {
+export function Header() {
+  const location = useLocation();
+  const pathnames = location.pathname.split("/").filter((x) => x);
+
   return (
     <motion.header
       initial={{ y: -20, opacity: 0 }}
@@ -19,7 +30,27 @@ export function Header({ currentScreen }: HeaderProps) {
           </div>
           <div>
             <h2 className="text-[#E6E8EB]">Cyber Forensic Command</h2>
-            <p className="text-xs text-[#8B92A0]">{currentScreen}</p>
+            <nav aria-label="breadcrumb" className="text-xs text-[#8B92A0] flex items-center">
+              <Link to="/dashboard" className="hover:text-[#00FFFF]">Dashboard</Link>
+              {pathnames.map((value, index) => {
+                const to = `/${pathnames.slice(0, index + 1).join("/")}`;
+                const isLast = index === pathnames.length - 1;
+                const name = breadcrumbNameMap[to] || value.charAt(0).toUpperCase() + value.slice(1);
+
+                if (to === '/dashboard') return null;
+
+                return (
+                  <span key={to} className="flex items-center">
+                    <ChevronRight className="w-3 h-3 mx-1" />
+                    {isLast ? (
+                      <span className="text-[#E6E8EB]">{name}</span>
+                    ) : (
+                      <Link to={to} className="hover:text-[#00FFFF]">{name}</Link>
+                    )}
+                  </span>
+                );
+              })}
+            </nav>
           </div>
         </div>
 

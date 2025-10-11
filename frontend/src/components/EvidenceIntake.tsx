@@ -1,14 +1,12 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { GlowButton } from "./GlowButton";
 import { motion } from "motion/react";
 import { Upload, File, Cloud, HardDrive, Shield, CheckCircle2 } from "lucide-react";
 
-interface EvidenceIntakeProps {
-  onNavigate: (screen: string) => void;
-}
-
-export function EvidenceIntake({ onNavigate }: EvidenceIntakeProps) {
+export function EvidenceIntake() {
   const [isDragging, setIsDragging] = useState(false);
+  const navigate = useNavigate();
   const [uploadMode, setUploadMode] = useState<"cloud" | "local">("local");
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
@@ -208,7 +206,7 @@ export function EvidenceIntake({ onNavigate }: EvidenceIntakeProps) {
 
                   <div className="pl-7 pt-4">
                     <GlowButton 
-                      onClick={() => onNavigate("analysis")}
+                      onClick={() => navigate("/analysis")}
                       className="w-full text-sm"
                     >
                       Analyze Evidence

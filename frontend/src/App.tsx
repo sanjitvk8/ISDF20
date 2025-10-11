@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { LoginScreen } from "./components/LoginScreen";
 import { MFAScreen } from "./components/MFAScreen";
-import { Header } from "./components/Header";
-import { Navigation } from "./components/Navigation";
+import { DashboardLayout } from "./components/DashboardLayout";
 import { DashboardHome } from "./components/DashboardHome";
 import { EvidenceIntake } from "./components/EvidenceIntake";
 import { AIAnalysisDashboard } from "./components/AIAnalysisDashboard";
@@ -12,7 +11,6 @@ import { CaseManagement, Column } from "./components/CaseManagement";
 import { ThreatIntelligence } from "./components/ThreatIntelligence";
 import { ReportGenerator } from "./components/ReportGenerator";
 import { ChainOfCustody } from "./components/ChainOfCustody";
-import { ForensAIChat } from "./components/ForensAIChat";
 
 type AuthStep = "login" | "mfa" | "authenticated";
 
@@ -57,7 +55,6 @@ const initialColumns: Column[] = [
 
 export default function App() {
   const [authStep, setAuthStep] = useState<AuthStep>("login");
-  const [currentScreen, setCurrentScreen] = useState("dashboard");
   const [columns, setColumns] = useState<Column[]>(initialColumns);
 
   const handleLogin = () => {
@@ -66,10 +63,6 @@ export default function App() {
 
   const handleMfaSuccess = () => {
     setAuthStep("authenticated");
-  };
-
-  const handleNavigate = (screen: string) => {
-    setCurrentScreen(screen);
   };
 
   const handleCreateCase = (caseDetails: { title: string; severity: "critical" | "high" | "medium" | "low" }) => {
@@ -88,21 +81,7 @@ export default function App() {
       return c;
     });
     setColumns(newColumns);
-    setCurrentScreen("cases");
-  };
-
-  const getScreenTitle = () => {
-    const titles: Record<string, string> = {
-      dashboard: "Dashboard Overview",
-      intake: "Evidence Intake",
-      analysis: "AI-Powered Analysis",
-      timeline: "Timeline Reconstruction",
-      cases: "Case Management",
-      threats: "Threat Intelligence",
-      reports: "Report Generator",
-      custody: "Chain of Custody & Settings",
-    };
-    return titles[currentScreen] || "Dashboard";
+    // Navigation will now be handled by the component that calls this.
   };
 
   if (authStep === "login") {
@@ -114,36 +93,22 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0D1117] flex flex-col overflow-hidden">
-      <Header currentScreen={getScreenTitle()} />
-      
-      <div className="flex-1 flex overflow-hidden">
-        <Navigation currentScreen={currentScreen} onNavigate={handleNavigate} />
-        
-        <main className="flex-1 overflow-y-auto">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentScreen}
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.3 }}
-            >
-              {currentScreen === "dashboard" && <DashboardHome onNavigate={handleNavigate} onCreateCase={handleCreateCase} />}
-              {currentScreen === "intake" && <EvidenceIntake onNavigate={handleNavigate} />}
-              {currentScreen === "analysis" && <AIAnalysisDashboard />}
-              {currentScreen === "timeline" && <TimelineReconstruction />}
-              {currentScreen === "cases" && <CaseManagement columns={columns} setColumns={setColumns} />}
-              {currentScreen === "threats" && <ThreatIntelligence />}
-              {currentScreen === "reports" && <ReportGenerator />}
-              {currentScreen === "custody" && <ChainOfCustody />}
-            </motion.div>
-          </AnimatePresence>
-        </main>
-      </div>
-
-      {/* Global ForensAI Chat */}
-      <ForensAIChat />
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<DashboardLayout />}>
+          <Route index element={<Navigate to="/dashboard" replace />} />
+          <Route path="dashboard" element={<DashboardHome onCreateCase={handleCreateCase} />} />
+          <Route path="intake" element={<EvidenceIntake />} />
+          <Route path="analysis" element={<AIAnalysisDashboard />} />
+          <Route path="timeline" element={<TimelineReconstruction />} />
+          <Route path="cases" element={<CaseManagement columns={columns} setColumns={setColumns} />} />
+          <Route path="threats" element={<ThreatIntelligence />} />
+          <Route path="reports" element={<ReportGenerator />} />
+          <Route path="custody" element={<ChainOfCustody />} />
+          {/* Fallback route to redirect unknown paths to the dashboard */}
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
