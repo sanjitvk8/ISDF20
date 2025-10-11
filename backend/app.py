@@ -5,12 +5,15 @@ from datetime import datetime
 from analyzers.log_analyzer import analyze_logs
 from analyzers.pcap_analyzer import analyze_pcap
 from analyzers.email_analyzer import analyze_emails
+from analyzers.cloud_analyzer import analyze_cloud_logs
+from analyzers.memory_analyzer import analyze_memory_dump
+from analyzers.bat_analyzer import analyze_bat_file
 from utils.anomaly_detector import detect_anomalies
 from utils.report_generator import generate_report
 from utils.ml_anomaly_detector import ml_anomaly_detection, pattern_correlation
 from utils.threat_intel import check_ip_reputation
 from utils.advanced_report import create_risk_distribution_chart
-from utils.ollama_analyzer import get_ollama_analysis
+from utils.gemini_analyzer import get_gemini_analysis
 import hashlib
 
 # ------------------------------------------------------------
@@ -20,7 +23,7 @@ app = Flask(__name__)
 app.config['UPLOAD_FOLDER'] = 'uploads'
 app.config['MAX_CONTENT_LENGTH'] = 500 * 1024 * 1024  # 500MB max
 
-ALLOWED_EXTENSIONS = {'log', 'pcap', 'eml', 'txt', 'json', 'csv', 'mem', 'bin', 'img'}
+ALLOWED_EXTENSIONS = {'log', 'pcap', 'eml', 'txt', 'json', 'csv', 'mem', 'bin', 'img', 'bat'}
 
 if not os.path.exists(app.config['UPLOAD_FOLDER']):
     os.makedirs(app.config['UPLOAD_FOLDER'])
@@ -58,7 +61,11 @@ def route_analysis(filepath, file_ext, filename):
         elif file_ext == 'eml':
             result['anomalies'] = analyze_emails(filepath)
         elif file_ext in ['json', 'csv', 'txt']:
-            result['anomalies'] = analyze_logs(filepath)  # Generic log analysis
+            result['anomalies'] = analyze_cloud_logs(filepath)
+        elif file_ext in ['mem', 'bin', 'img']:
+            result['anomalies'] = analyze_memory_dump(filepath)
+        elif file_ext == 'bat':
+            result['anomalies'] = analyze_bat_file(filepath)
     except Exception as e:
         result['anomalies'] = [{'error': str(e)}]
 
@@ -155,9 +162,9 @@ def upload_files():
         analysis_results['chart_base64'] = None
         analysis_results['chart_filename'] = None
 
-    # Get AI-powered analysis from Ollama
-    ollama_insights = get_ollama_analysis(analysis_results)
-    analysis_results.update(ollama_insights)
+    # Get AI-powered analysis from Gemini
+    gemini_insights = get_gemini_analysis(analysis_results)
+    analysis_results.update(gemini_insights)
 
     return jsonify(analysis_results)
 
