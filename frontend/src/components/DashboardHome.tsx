@@ -105,7 +105,6 @@ export function DashboardHome({ onCreateCase }: DashboardHomeProps) {
                   <th className="text-left py-3 px-4 text-sm text-[#8B92A0]">Case ID</th>
                   <th className="text-left py-3 px-4 text-sm text-[#8B92A0]">Title</th>
                   <th className="text-left py-3 px-4 text-sm text-[#8B92A0]">Status</th>
-                  <th className="text-left py-3 px-4 text-sm text-[#8B92A0]">AI Score</th>
                   <th className="text-left py-3 px-4 text-sm text-[#8B92A0]">Investigator</th>
                 </tr>
               </thead>
@@ -123,17 +122,6 @@ export function DashboardHome({ onCreateCase }: DashboardHomeProps) {
                     <td className="py-4 px-4 text-sm text-[#E6E8EB]">{caseItem.title}</td>
                     <td className="py-4 px-4">
                       <StatusChip status={caseItem.status} />
-                    </td>
-                    <td className="py-4 px-4">
-                      <div className="flex items-center gap-2">
-                        <div className="w-16 h-2 bg-[#2A2D35] rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-gradient-to-r from-[#00FFFF] to-[#00FFB3]"
-                            style={{ width: `${caseItem.confidence}%` }}
-                          />
-                        </div>
-                        <span className="text-sm text-[#E6E8EB]">{caseItem.confidence}%</span>
-                      </div>
                     </td>
                     <td className="py-4 px-4 text-sm text-[#8B92A0]">{caseItem.investigator}</td>
                   </motion.tr>
