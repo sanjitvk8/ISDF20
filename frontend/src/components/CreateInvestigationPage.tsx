@@ -70,10 +70,10 @@ export function CreateInvestigationPage({ onCreateCase }: CreateInvestigationPag
           <div className="space-y-2">
             <label htmlFor="assignedInvestigator" className="text-sm text-[#E6E8EB]">Assigned Investigator</label>
             <Select value={assignedInvestigator} onValueChange={setAssignedInvestigator}>
-              <SelectTrigger className="bg-[rgba(28,31,38,0.8)] border-[rgba(0,255,255,0.3)] text-white">
+              <SelectTrigger className="w-full bg-[rgba(28,31,38,0.8)] border-[rgba(0,255,255,0.3)] text-white">
                 <SelectValue placeholder="Select an investigator" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="w-full bg-[rgba(28,31,38,0.98)] backdrop-blur-xl border-[rgba(0,255,255,0.3)]">
                 <SelectItem value="Alex Rivera">Alex Rivera</SelectItem>
                 <SelectItem value="Jordan Lee">Jordan Lee</SelectItem>
                 <SelectItem value="Sam Chen">Sam Chen</SelectItem>
@@ -86,10 +86,10 @@ export function CreateInvestigationPage({ onCreateCase }: CreateInvestigationPag
           <div className="space-y-2">
             <label htmlFor="priority" className="text-sm text-[#E6E8EB]">Priority</label>
             <Select value={priority} onValueChange={(value: any) => setPriority(value)}>
-              <SelectTrigger>
+              <SelectTrigger className="w-full bg-[rgba(28,31,38,0.8)] border-[rgba(0,255,255,0.3)] text-white">
                 <SelectValue placeholder="Select priority" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="w-full bg-[rgba(28,31,38,0.98)] backdrop-blur-xl border-[rgba(0,255,255,0.3)]">
                 <SelectItem value="critical">Critical</SelectItem>
                 <SelectItem value="high">High</SelectItem>
                 <SelectItem value="medium">Medium</SelectItem>
