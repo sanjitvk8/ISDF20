@@ -13,7 +13,9 @@ def create_risk_distribution_chart(analysis_data, filepath):
     for file_info in analysis_data.get('files_analyzed', []):
         all_anomalies.extend(file_info.get('anomalies', []))
     
-    risk_scores = [a.get('risk_score', 0) for a in all_anomalies]
+    risk_scores = [
+        a.get("risk_score", 0) for a in all_anomalies if isinstance(a, dict)
+    ]
     
     if not risk_scores:
         return None

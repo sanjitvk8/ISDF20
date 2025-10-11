@@ -1,4 +1,3 @@
-import json
 import sys
 import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -12,18 +11,13 @@ def analyze_bat_file(filepath):
         filepath (str): The path to the .bat file.
 
     Returns:
-        dict: A dictionary containing the analysis results.
+        list: A list of dictionaries containing the analysis results.
     """
     try:
         with open(filepath, 'r', encoding='utf-8', errors='ignore') as f:
             bat_content = f.read()
         
-        analysis_result = analyze_with_gemini(bat_content)
-        
-        if analysis_result:
-            return json.loads(analysis_result)
-        else:
-            return {"error": "Failed to analyze .bat file with Gemini API"}
+        return analyze_with_gemini(bat_content)
             
     except Exception as e:
-        return {"error": f"An error occurred: {str(e)}"}
+        return [{"error": f"An error occurred: {str(e)}"}]

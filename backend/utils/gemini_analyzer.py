@@ -13,7 +13,7 @@ def analyze_with_gemini(file_content):
         file_content (str): The content of the file to analyze.
 
     Returns:
-        str: The analysis result from the Gemini API.
+        list: A list of dictionaries representing the analysis results.
     """
     try:
         api_key = os.getenv("GEMINI_API_KEY")
@@ -21,16 +21,38 @@ def analyze_with_gemini(file_content):
             raise ValueError("GEMINI_API_KEY not found in .env file")
 
         genai.configure(api_key=api_key)
-        model = genai.GenerativeModel('gemini-pro')
+        model = genai.GenerativeModel('gemini-2.0-flash')
         
-        prompt = f"Analyze the following file content for security threats, anomalies, and potential IOCs:\n\n{file_content}"
+        prompt = f"""
+Analyze the following file content for security threats, anomalies, and potential IOCs.
+Return the results as a JSON array of objects, where each object has the following keys:
+'risk_score' (0-100), 'severity' ('LOW', 'MEDIUM', 'HIGH'), and 'description'.
+
+Example:
+[
+  {{
+    "risk_score": 85,
+    "severity": "HIGH",
+    "description": "Detected a suspicious PowerShell command."
+  }}
+]
+
+Content:
+{file_content}
+"""
         
         response = model.generate_content(prompt)
         
-        return response.text
+        # Clean the response to ensure it's valid JSON
+        cleaned_response = response.text.strip().replace("```json", "").replace("```", "")
+        
+        return json.loads(cleaned_response)
+    except (json.JSONDecodeError, ValueError) as e:
+        print(f"Error decoding Gemini response: {e}")
+        return [{"error": "Invalid JSON response from Gemini API"}]
     except Exception as e:
         print(f"An error occurred during Gemini analysis: {e}")
-        return None
+        return [{"error": str(e)}]
 
 def get_gemini_analysis(analysis_results):
     """

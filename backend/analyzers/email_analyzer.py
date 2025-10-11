@@ -1,4 +1,3 @@
-import json
 import sys
 import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -12,19 +11,13 @@ def analyze_emails(filepath):
         filepath (str): The path to the email file.
 
     Returns:
-        dict: A dictionary containing the analysis results.
+        list: A list of dictionaries containing the analysis results.
     """
     try:
         with open(filepath, 'r', encoding='utf-8', errors='ignore') as f:
             email_content = f.read()
         
-        analysis_result = analyze_with_gemini(email_content)
-        
-        if analysis_result:
-            # The result from Gemini is a string, so we parse it as JSON
-            return json.loads(analysis_result)
-        else:
-            return {"error": "Failed to analyze email with Gemini API"}
+        return analyze_with_gemini(email_content)
             
     except Exception as e:
-        return {"error": f"An error occurred: {str(e)}"}
+        return [{"error": f"An error occurred: {str(e)}"}]
