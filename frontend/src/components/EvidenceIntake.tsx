@@ -2,13 +2,15 @@ import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { GlowButton } from "./GlowButton";
 import { motion } from "framer-motion";
-import { Upload, File, Cloud, HardDrive, Shield, CheckCircle2 } from "lucide-react";
+import { Upload, File, Cloud, HardDrive, Shield, CheckCircle2, AlertTriangle } from "lucide-react";
 
 export function EvidenceIntake() {
   const navigate = useNavigate();
   const [uploadMode, setUploadMode] = useState<"cloud" | "local">("local");
   const [uploadedFiles, setUploadedFiles] = useState<{ name: string; size: string; hash: string; timestamp: string }[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
 
   const handleBrowseClick = () => {
     fileInputRef.current?.click();
@@ -20,11 +22,6 @@ export function EvidenceIntake() {
 
     const newFiles = await Promise.all(
       Array.from(files).map(async (file) => {
-        // Mock hash for now as per instructions. In a real app, you'd calculate it.
-        // const buffer = await file.arrayBuffer();
-        // const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
-        // const hashArray = Array.from(new Uint8Array(hashBuffer));
-        // const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
         const mockHash = [...Array(64)].map(() => Math.floor(Math.random() * 16).toString(16)).join('');
 
         return {
@@ -37,6 +34,7 @@ export function EvidenceIntake() {
     );
 
     setUploadedFiles(newFiles);
+    setAnalysisError(null);
   };
 
   const formatFileSize = (bytes: number) => {
@@ -46,6 +44,41 @@ export function EvidenceIntake() {
       return `${(bytes / 1024).toFixed(2)} KB`;
     } else {
       return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+  };
+
+  const handleAnalyze = async () => {
+    if (!fileInputRef.current?.files || fileInputRef.current.files.length === 0) {
+      setAnalysisError("Please select files to analyze.");
+      return;
+    }
+
+    setIsAnalyzing(true);
+    setAnalysisError(null);
+
+    const formData = new FormData();
+    for (const file of Array.from(fileInputRef.current.files)) {
+      formData.append("files", file);
+    }
+
+    try {
+      const response = await fetch("http://127.0.0.1:5000/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const results = await response.json();
+      navigate("/dashboard/analysis", { state: { analysisResults: results } });
+
+    } catch (error) {
+      console.error("Analysis failed:", error);
+      setAnalysisError("Analysis failed. Please check the console for details and ensure the backend is running.");
+    } finally {
+      setIsAnalyzing(false);
     }
   };
 
@@ -175,14 +208,23 @@ export function EvidenceIntake() {
 
                   <div className="pl-8 pt-4">
                     <GlowButton 
-                      onClick={() => navigate("/dashboard/analysis")}
+                      onClick={handleAnalyze}
+                      disabled={isAnalyzing}
                       className="w-full text-sm"
                     >
-                      Analyze Evidence
+                      {isAnalyzing ? "Analyzing..." : "Analyze Evidence"}
                     </GlowButton>
                   </div>
                 </motion.div>
               ))}
+              {analysisError && (
+                <motion.div 
+                  initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}}
+                  className="flex items-center gap-3 p-3 rounded-lg bg-red-500/10 border border-red-500/30">
+                  <AlertTriangle className="w-5 h-5 text-red-400" />
+                  <p className="text-sm text-red-400">{analysisError}</p>
+                </motion.div>
+              )}
             </div>
           ) : (
             <div className="text-center py-16 flex flex-col items-center justify-center h-full">

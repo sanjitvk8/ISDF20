@@ -1,39 +1,18 @@
 import { useState } from "react";
-import { motion } from "motion/react";
-import { Brain, Activity, MessageSquare, Folder, AlertTriangle, TrendingUp } from "lucide-react";
+import { useLocation, Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import { Brain, Activity, MessageSquare, Folder, AlertTriangle, TrendingUp, Upload } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar } from "recharts";
 
-const anomalyData = [
-  { time: "00:00", events: 45, anomalies: 2 },
-  { time: "04:00", events: 32, anomalies: 1 },
-  { time: "08:00", events: 78, anomalies: 5 },
-  { time: "12:00", events: 120, anomalies: 12 },
-  { time: "16:00", events: 156, anomalies: 23 },
-  { time: "20:00", events: 89, anomalies: 8 },
-];
-
-const threatData = [
-  { category: "Malware", value: 85 },
-  { category: "Phishing", value: 45 },
-  { category: "DDoS", value: 30 },
-  { category: "Insider", value: 65 },
-  { category: "Exploit", value: 75 },
-];
-
-const evidenceTree = [
-  { name: "Network Logs", count: 1247, type: "folder" },
-  { name: "System Events", count: 3421, type: "folder" },
-  { name: "Disk Images", count: 3, type: "folder" },
-  { name: "Memory Dumps", count: 5, type: "folder" },
-  { name: "Registry Hives", count: 892, type: "folder" },
-];
-
 export function AIAnalysisDashboard() {
-  const [aiProcessing, setAiProcessing] = useState(true);
-  const [chatMessages, setChatMessages] = useState([
-    { role: "ai", content: "Analysis complete. I've identified 23 high-confidence anomalies across your evidence set." },
-    { role: "ai", content: "The attack pattern matches known APT28 tactics. Should I generate a detailed timeline?" },
-  ]);
+  const location = useLocation();
+  const analysisResults = location.state?.analysisResults;
+
+  const [chatMessages, setChatMessages] = useState(
+    analysisResults?.summary?.key_findings?.map((finding: string) => ({ role: "ai", content: finding })) || [
+      { role: "ai", content: "Awaiting analysis results..." },
+    ]
+  );
   const [chatInput, setChatInput] = useState("");
 
   const sendMessage = () => {
@@ -46,32 +25,48 @@ export function AIAnalysisDashboard() {
     }
   };
 
+  if (!analysisResults) {
+    return (
+      <div className="p-6 text-white text-center">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-2xl mx-auto bg-[rgba(28,31,38,0.6)] backdrop-blur-xl border border-[rgba(255,56,100,0.3)] rounded-2xl p-12">
+          <AlertTriangle className="w-16 h-16 mx-auto mb-6 text-red-400" />
+          <h2 className="text-2xl font-bold text-[#E6E8EB] mb-2">No Analysis Data Found</h2>
+          <p className="text-[#8B92A0] mb-8">Please upload and analyze evidence files first to see the AI-powered analysis.</p>
+          <Link to="/dashboard/intake">
+            <motion.button 
+              whileHover={{ scale: 1.05, boxShadow: "0 0 20px rgba(0, 255, 255, 0.3)" }}
+              className="flex items-center gap-2 mx-auto px-6 py-3 bg-gradient-to-r from-[#00FFFF] to-[#00B3B3] text-black font-bold rounded-lg transition-all"
+            >
+              <Upload className="w-5 h-5" />
+              Go to Evidence Intake
+            </motion.button>
+          </Link>
+        </motion.div>
+      </div>
+    );
+  }
+
+  const { 
+    summary,
+    anomaly_detection: anomalyDetection,
+    threat_analysis: threatAnalysis,
+    evidence_summary: evidenceSummary 
+  } = analysisResults;
+
   return (
     <div className="p-6">
-      {/* AI Processing Header */}
-      {aiProcessing && (
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6 bg-gradient-to-r from-[rgba(122,92,255,0.2)] to-[rgba(0,255,255,0.2)] border border-[#7A5CFF] rounded-xl p-4 flex items-center gap-4"
-        >
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-          >
-            <Brain className="w-6 h-6 text-[#7A5CFF]" />
-          </motion.div>
-          <div className="flex-1">
-            <p className="text-[#E6E8EB]">AI Processing Evidence...</p>
-            <p className="text-sm text-[#8B92A0]">Analyzing patterns, correlating threats, generating insights</p>
-          </div>
-          <div className="flex gap-2">
-            <div className="w-2 h-2 rounded-full bg-[#00FFFF] animate-pulse" />
-            <div className="w-2 h-2 rounded-full bg-[#7A5CFF] animate-pulse" style={{ animationDelay: "0.2s" }} />
-            <div className="w-2 h-2 rounded-full bg-[#00FFB3] animate-pulse" style={{ animationDelay: "0.4s" }} />
-          </div>
-        </motion.div>
-      )}
+      {/* Header */}
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="mb-6 bg-gradient-to-r from-[rgba(122,92,255,0.2)] to-[rgba(0,255,255,0.2)] border border-[#7A5CFF] rounded-xl p-4 flex items-center gap-4"
+      >
+        <Brain className="w-6 h-6 text-[#7A5CFF]" />
+        <div className="flex-1">
+          <p className="text-[#E6E8EB]">Analysis Complete</p>
+          <p className="text-sm text-[#8B92A0]">{summary.total_anomalies_found} anomalies found across {summary.total_files_analyzed} file(s).</p>
+        </div>
+      </motion.div>
 
       {/* Three Column Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -83,11 +78,11 @@ export function AIAnalysisDashboard() {
         >
           <div className="flex items-center gap-2 mb-6">
             <Folder className="w-5 h-5 text-[#00FFFF]" />
-            <h3 className="text-[#E6E8EB]">Evidence Tree</h3>
+            <h3 className="text-[#E6E8EB]">Evidence Summary</h3>
           </div>
 
           <div className="space-y-2">
-            {evidenceTree.map((item, index) => (
+            {evidenceSummary.map((item: any, index: number) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, x: -10 }}
@@ -118,7 +113,7 @@ export function AIAnalysisDashboard() {
             </div>
             
             <ResponsiveContainer width="100%" height={200}>
-              <AreaChart data={anomalyData}>
+              <AreaChart data={anomalyDetection.timeline}>
                 <defs>
                   <linearGradient id="colorEvents" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#00FFFF" stopOpacity={0.3}/>
@@ -158,7 +153,7 @@ export function AIAnalysisDashboard() {
             </div>
             
             <ResponsiveContainer width="100%" height={300}>
-              <RadarChart data={threatData}>
+              <RadarChart data={threatAnalysis.categories}>
                 <PolarGrid stroke="rgba(0,255,255,0.2)" />
                 <PolarAngleAxis dataKey="category" stroke="#8B92A0" />
                 <PolarRadiusAxis stroke="#8B92A0" />
@@ -182,8 +177,8 @@ export function AIAnalysisDashboard() {
             <div className="relative h-32">
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="text-center">
-                  <div className="text-5xl bg-gradient-to-r from-[#FF3864] to-[#FFB800] bg-clip-text text-transparent">87</div>
-                  <p className="text-sm text-[#8B92A0] mt-2">HIGH RISK</p>
+                  <div className="text-5xl bg-gradient-to-r from-[#FF3864] to-[#FFB800] bg-clip-text text-transparent">{summary.overall_severity_score}</div>
+                  <p className="text-sm text-[#8B92A0] mt-2">{summary.overall_severity_score > 75 ? "HIGH RISK" : "MEDIUM RISK"}</p>
                 </div>
               </div>
               <svg className="w-full h-full" viewBox="0 0 200 100">
@@ -209,7 +204,7 @@ export function AIAnalysisDashboard() {
                   strokeLinecap="round"
                   strokeDasharray="251.2"
                   initial={{ strokeDashoffset: 251.2 }}
-                  animate={{ strokeDashoffset: 251.2 - (251.2 * 0.87) }}
+                  animate={{ strokeDashoffset: 251.2 - (251.2 * (summary.overall_severity_score / 100)) }}
                   transition={{ duration: 2, ease: "easeOut" }}
                 />
               </svg>
