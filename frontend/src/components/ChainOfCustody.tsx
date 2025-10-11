@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
-import { Shield, Clock, User, FileCheck, Settings, Cloud, Database, Users } from "lucide-react";
+import { Shield, Clock, User, FileCheck, Settings, Users } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const custodyRecords = [
   {
@@ -134,46 +135,18 @@ export function ChainOfCustody() {
           animate={{ opacity: 1, x: 0 }}
           className="space-y-6"
         >
-          {/* System Settings */}
+          {/* User Settings */}
           <div className="bg-[rgba(28,31,38,0.6)] backdrop-blur-xl border border-[rgba(122,92,255,0.2)] rounded-2xl p-6">
             <div className="flex items-center gap-2 mb-6">
               <Settings className="w-5 h-5 text-[#7A5CFF]" />
-              <h3 className="text-[#E6E8EB]">System Settings</h3>
+              <h3 className="text-[#E6E8EB]">User Settings</h3>
             </div>
 
             <div className="space-y-4">
-              {/* Enable Cloud Mode */}
-              <div className="flex items-center justify-between p-4 bg-[rgba(0,0,0,0.3)] rounded-lg">
-                <div className="flex items-center gap-3">
-                  <Cloud className="w-5 h-5 text-[#00FFFF]" />
-                  <div>
-                    <p className="text-sm text-[#E6E8EB]">Enable Cloud Mode</p>
-                    <p className="text-xs text-[#8B92A0]">Sync evidence to secure cloud storage</p>
-                  </div>
-                </div>
-                <label className="relative inline-block w-12 h-6">
-                  <input type="checkbox" className="sr-only peer" />
-                  <div className="w-full h-full bg-[#2A2D35] peer-checked:bg-[#00FFFF] rounded-full transition-colors peer-checked:after:translate-x-6 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-transform cursor-pointer" />
-                </label>
-              </div>
 
-              {/* Integrate SIEM */}
-              <div className="flex items-center justify-between p-4 bg-[rgba(0,0,0,0.3)] rounded-lg">
-                <div className="flex items-center gap-3">
-                  <Database className="w-5 h-5 text-[#7A5CFF]" />
-                  <div>
-                    <p className="text-sm text-[#E6E8EB]">Integrate SIEM</p>
-                    <p className="text-xs text-[#8B92A0]">Connect to external SIEM platforms</p>
-                  </div>
-                </div>
-                <label className="relative inline-block w-12 h-6">
-                  <input type="checkbox" defaultChecked className="sr-only peer" />
-                  <div className="w-full h-full bg-[#2A2D35] peer-checked:bg-[#7A5CFF] rounded-full transition-colors peer-checked:after:translate-x-6 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-transform cursor-pointer" />
-                </label>
-              </div>
 
               {/* Manage Roles */}
-              <div className="flex items-center justify-between p-4 bg-[rgba(0,0,0,0.3)] rounded-lg">
+              <Link to="/user-management" className="flex items-center justify-between p-4 bg-[rgba(0,0,0,0.3)] rounded-lg">
                 <div className="flex items-center gap-3">
                   <Users className="w-5 h-5 text-[#00FFB3]" />
                   <div>
@@ -181,10 +154,7 @@ export function ChainOfCustody() {
                     <p className="text-xs text-[#8B92A0]">Configure access permissions</p>
                   </div>
                 </div>
-                <button className="px-4 py-2 bg-[rgba(0,255,179,0.1)] border border-[rgba(0,255,179,0.3)] rounded-lg text-sm text-[#00FFB3] hover:bg-[rgba(0,255,179,0.2)] transition-colors">
-                  Configure
-                </button>
-              </div>
+              </Link>
             </div>
           </div>
 

@@ -12,6 +12,7 @@ import { ThreatIntelligence } from "./components/ThreatIntelligence";
 import { ReportGenerator } from "./components/ReportGenerator";
 import { ChainOfCustody } from "./components/ChainOfCustody";
 import { Settings } from "./components/Settings";
+import { UserManagement } from "./components/UserManagement";
 
 type AuthStep = "login" | "mfa" | "authenticated";
 
@@ -125,6 +126,7 @@ const AppContent = () => {
           <Route path="reports" element={<ReportGenerator />} />
           <Route path="custody" element={<ChainOfCustody />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="user-management" element={<UserManagement />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Route>
       ) : (
