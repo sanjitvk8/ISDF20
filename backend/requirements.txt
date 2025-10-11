@@ -1,5 +1,5 @@
 Flask==2.3.0
-werkzeug==2.3.0
+werkzeug==3.0.6
 scapy==2.5.0
 dpkt==1.9.8
 pandas==2.0.0
