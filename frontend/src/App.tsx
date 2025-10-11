@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { LoginScreen } from "./components/LoginScreen";
+import { MFAScreen } from "./components/MFAScreen";
 import { Header } from "./components/Header";
 import { Navigation } from "./components/Navigation";
 import { DashboardHome } from "./components/DashboardHome";
@@ -13,12 +14,18 @@ import { ReportGenerator } from "./components/ReportGenerator";
 import { ChainOfCustody } from "./components/ChainOfCustody";
 import { ForensAIChat } from "./components/ForensAIChat";
 
+type AuthStep = "login" | "mfa" | "authenticated";
+
 export default function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [authStep, setAuthStep] = useState<AuthStep>("login");
   const [currentScreen, setCurrentScreen] = useState("dashboard");
 
   const handleLogin = () => {
-    setIsLoggedIn(true);
+    setAuthStep("mfa");
+  };
+
+  const handleMfaSuccess = () => {
+    setAuthStep("authenticated");
   };
 
   const handleNavigate = (screen: string) => {
@@ -39,8 +46,12 @@ export default function App() {
     return titles[currentScreen] || "Dashboard";
   };
 
-  if (!isLoggedIn) {
+  if (authStep === "login") {
     return <LoginScreen onLogin={handleLogin} />;
+  }
+
+  if (authStep === "mfa") {
+    return <MFAScreen onMfaSuccess={handleMfaSuccess} />;
   }
 
   return (
