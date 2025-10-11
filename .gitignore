@@ -2,6 +2,42 @@
 /node_modules
 /frontend/node_modules
 /backend/node_modules
+node_modules/
+
+# Python virtual environments
+venv/
+env/
+venv_linux/
+.venv/
+.env/
+/backend/venv_linux/
+/backend/venv/
+/backend/.venv/
+
+# Python compiled files and cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyc
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+*.whl
+
+# Python test and coverage
+.pytest_cache/
+.coverage
+.nox/
+.tox/
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
 
 # Build artifacts
 /dist
@@ -31,10 +67,40 @@ yarn-error.log*
 *.ntvs*
 *.njsproj
 *.sln
+*.swp
+*.swo
+*~
 
 # OS-generated files
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
 Thumbs.db
+desktop.ini
 
 # Test output
 /coverage
+
+# Runtime generated files
+*.tmp
+*.temp
+*.bak
+*.orig
+
+# Application specific generated files
+/backend/chart.png
+/backend/forensic_report_*.txt
+/backend/uploads/*
+!/backend/uploads/.gitkeep
+
+# Frontend build cache
+/frontend/.vite/
+
+# Package managers
+.yarn/
+.npm/
+package-lock.json
+yarn.lock
