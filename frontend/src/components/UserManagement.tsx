@@ -2,9 +2,15 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { UserPlus, UserMinus, UserCog, Briefcase } from "lucide-react";
 import { AddInvestigatorForm } from "./AddInvestigatorForm";
+import { RemoveInvestigatorForm } from "./RemoveInvestigatorForm";
+import { ChangeRoleForm } from "./ChangeRoleForm";
+import { AssignWorkForm } from "./AssignWorkForm";
 
 export function UserManagement() {
   const [showAddInvestigatorForm, setShowAddInvestigatorForm] = useState(false);
+  const [showRemoveInvestigatorForm, setShowRemoveInvestigatorForm] = useState(false);
+  const [showChangeRoleForm, setShowChangeRoleForm] = useState(false);
+  const [showAssignWorkForm, setShowAssignWorkForm] = useState(false);
 
   return (
     <div className="p-6">
@@ -36,9 +42,10 @@ export function UserManagement() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="bg-[rgba(28,31,38,0.6)] backdrop-blur-xl border border-[rgba(255,0,0,0.2)] rounded-2xl p-6 flex flex-col items-center justify-center text-center hover:border-[rgba(255,0,0,0.4)] hover:shadow-[0_0_15px_rgba(255,0,0,0.2)] transition-all cursor-pointer"
+          className="bg-[rgba(28,31,38,0.6)] backdrop-blur-xl border border-[rgba(0,255,255,0.2)] rounded-2xl p-6 flex flex-col items-center justify-center text-center hover:border-[rgba(0,255,255,0.4)] hover:shadow-[0_0_15px_rgba(0,255,255,0.2)] transition-all cursor-pointer"
+          onClick={() => setShowRemoveInvestigatorForm(true)}
         >
-          <UserMinus className="w-10 h-10 text-[#FF0000] mb-4" />
+          <UserMinus className="w-10 h-10 text-[#00FFFF] mb-4" />
           <h3 className="text-[#E6E8EB] mb-2">Remove Investigator</h3>
           <p className="text-xs text-[#8B92A0]">Remove a team member from the system.</p>
         </motion.div>
@@ -48,9 +55,10 @@ export function UserManagement() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="bg-[rgba(28,31,38,0.6)] backdrop-blur-xl border border-[rgba(255,184,0,0.2)] rounded-2xl p-6 flex flex-col items-center justify-center text-center hover:border-[rgba(255,184,0,0.4)] hover:shadow-[0_0_15px_rgba(255,184,0,0.2)] transition-all cursor-pointer"
+          className="bg-[rgba(28,31,38,0.6)] backdrop-blur-xl border border-[rgba(0,255,255,0.2)] rounded-2xl p-6 flex flex-col items-center justify-center text-center hover:border-[rgba(0,255,255,0.4)] hover:shadow-[0_0_15px_rgba(0,255,255,0.2)] transition-all cursor-pointer"
+          onClick={() => setShowChangeRoleForm(true)}
         >
-          <UserCog className="w-10 h-10 text-[#FFB800] mb-4" />
+          <UserCog className="w-10 h-10 text-[#00FFFF] mb-4" />
           <h3 className="text-[#E6E8EB] mb-2">Change Role</h3>
           <p className="text-xs text-[#8B92A0]">Modify permissions and access levels.</p>
         </motion.div>
@@ -60,15 +68,19 @@ export function UserManagement() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
-          className="bg-[rgba(28,31,38,0.6)] backdrop-blur-xl border border-[rgba(0,255,179,0.2)] rounded-2xl p-6 flex flex-col items-center justify-center text-center hover:border-[rgba(0,255,179,0.4)] hover:shadow-[0_0_15px_rgba(0,255,179,0.2)] transition-all cursor-pointer"
+          className="bg-[rgba(28,31,38,0.6)] backdrop-blur-xl border border-[rgba(0,255,255,0.2)] rounded-2xl p-6 flex flex-col items-center justify-center text-center hover:border-[rgba(0,255,255,0.4)] hover:shadow-[0_0_15px_rgba(0,255,255,0.2)] transition-all cursor-pointer"
+          onClick={() => setShowAssignWorkForm(true)}
         >
-          <Briefcase className="w-10 h-10 text-[#00FFB3] mb-4" />
+          <Briefcase className="w-10 h-10 text-[#00FFFF] mb-4" />
           <h3 className="text-[#E6E8EB] mb-2">Assign Work</h3>
           <p className="text-xs text-[#8B92A0]">Delegate tasks and cases to investigators.</p>
         </motion.div>
       </div>
 
       {showAddInvestigatorForm && <AddInvestigatorForm onClose={() => setShowAddInvestigatorForm(false)} />}
+      {showRemoveInvestigatorForm && <RemoveInvestigatorForm onClose={() => setShowRemoveInvestigatorForm(false)} />}
+      {showChangeRoleForm && <ChangeRoleForm onClose={() => setShowChangeRoleForm(false)} />}
+      {showAssignWorkForm && <AssignWorkForm onClose={() => setShowAssignWorkForm(false)} />}
     </div>
   );
 }
