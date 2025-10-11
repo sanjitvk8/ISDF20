@@ -3,7 +3,7 @@ import { CircuitBackground } from "./CircuitBackground";
 import { GlowButton } from "./GlowButton";
 import { GlassCard } from "./GlassCard";
 import { motion } from "motion/react";
-import { Shield, Lock, Mail, User } from "lucide-react";
+import { Shield, Lock, Mail } from "lucide-react";
 
 interface LoginScreenProps {
   onLogin: () => void;

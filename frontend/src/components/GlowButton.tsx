@@ -7,10 +7,11 @@ interface GlowButtonProps {
   variant?: "primary" | "secondary" | "accent";
   className?: string;
   type?: "button" | "submit" | "reset";
+  disabled?: boolean;
 }
 
 export const GlowButton = forwardRef<HTMLButtonElement, GlowButtonProps>(
-  ({ children, onClick, variant = "primary", className = "", type = "button", ...rest }, ref) => {
+  ({ children, onClick, variant = "primary", className = "", type = "button", disabled = false, ...rest }, ref) => {
     const variants = {
       primary: "bg-[#00FFFF] text-[#0D1117] shadow-[0_0_20px_rgba(0,255,255,0.5)] hover:shadow-[0_0_30px_rgba(0,255,255,0.8)]",
       secondary: "bg-[#7A5CFF] text-white shadow-[0_0_20px_rgba(122,92,255,0.5)] hover:shadow-[0_0_30px_rgba(122,92,255,0.8)]",

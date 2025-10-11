@@ -7,7 +7,20 @@ import { Upload, File, Cloud, HardDrive, Shield, CheckCircle2, AlertTriangle } f
 export function EvidenceIntake() {
   const navigate = useNavigate();
   const [uploadMode, setUploadMode] = useState<"cloud" | "local">("local");
-  const [uploadedFiles, setUploadedFiles] = useState<{ name: string; size: string; hash: string; timestamp: string }[]>([]);
+  // List of files created by this system (example)
+  const systemFiles = [
+    "access.csv",
+    "cloud.json",
+    "phishing.eml",
+    "test.csv",
+    "test.eml",
+    "aiml.txt",
+    "questions.txt",
+    "wifi_passwords.txt",
+    "synthetic_vuln_inputs.txt",
+    "rpm-packages-backup.txt"
+  ];
+  const [uploadedFiles, setUploadedFiles] = useState<{ name: string; size: string; hash: string; timestamp: string; verified: boolean }[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
@@ -23,16 +36,17 @@ export function EvidenceIntake() {
     const newFiles = await Promise.all(
       Array.from(files).map(async (file) => {
         const mockHash = [...Array(64)].map(() => Math.floor(Math.random() * 16).toString(16)).join('');
-
+        // Mark as verified if file name matches systemFiles
+        const verified = systemFiles.includes(file.name);
         return {
           name: file.name,
           size: formatFileSize(file.size),
           hash: mockHash,
           timestamp: new Date().toLocaleString(),
+          verified,
         };
       })
     );
-
     setUploadedFiles(newFiles);
     setAnalysisError(null);
   };
@@ -199,10 +213,17 @@ export function EvidenceIntake() {
 
                     <div className="flex items-center gap-2">
                       <p className="text-sm text-[#8B92A0]">Chain of Custody:</p>
-                      <p className="text-sm font-semibold text-[#00FFB3] flex items-center gap-1">
-                        <CheckCircle2 className="w-4 h-4"/>
-                        Verified
-                      </p>
+                      {file.verified ? (
+                        <p className="text-sm font-semibold text-[#00FFB3] flex items-center gap-1">
+                          <CheckCircle2 className="w-4 h-4"/>
+                          Verified
+                        </p>
+                      ) : (
+                        <p className="text-sm font-semibold text-red-400 flex items-center gap-1">
+                          <AlertTriangle className="w-4 h-4"/>
+                          Unverified
+                        </p>
+                      )}
                     </div>
                   </div>
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Clock, Search, Filter, AlertTriangle, UserX, FileWarning, Shield, ChevronDown } from "lucide-react";
+import { Clock, Search, AlertTriangle, UserX, FileWarning, Shield, ChevronDown } from "lucide-react";
 import { StatusChip } from "./StatusChip";
 
 const timelineEvents = [

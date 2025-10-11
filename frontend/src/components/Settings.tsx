@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { User, Lock, Bell, Palette, Save, X, MonitorSmartphone, KeyRound, Clock } from "lucide-react";
+import { User, Lock, Bell, Palette, Save, X } from "lucide-react";
 import { Input } from "./ui/input"; // Assuming you have a custom Input component
 import { GlowButton } from "./GlowButton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";

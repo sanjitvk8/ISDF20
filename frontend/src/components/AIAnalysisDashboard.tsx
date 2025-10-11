@@ -4,11 +4,35 @@ import { motion } from "framer-motion";
 import { Brain, Activity, MessageSquare, Folder, AlertTriangle, TrendingUp, Upload } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar } from "recharts";
 
+interface Anomaly {
+  severity?: string;
+  description?: string;
+}
+
+interface AnalyzedFile {
+  filename: string;
+  anomalies?: Anomaly[];
+}
+
+interface AnalysisResults {
+  files_analyzed?: AnalyzedFile[];
+  timestamp?: string;
+  ml_insights?: any[];
+  threat_intel?: any[];
+  suspicious_entries?: any[];
+  infection_indicators?: any[];
+}
+
+interface ChatMessage {
+  role: "user" | "ai";
+  content: string;
+}
+
 export function AIAnalysisDashboard() {
   const location = useLocation();
   const analysisResults = location.state?.analysisResults;
 
-  const [chatMessages, setChatMessages] = useState(
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(
     analysisResults?.summary?.key_findings?.map((finding: string) => ({ role: "ai", content: finding })) || [
       { role: "ai", content: "Awaiting analysis results..." },
     ]
@@ -20,7 +44,7 @@ export function AIAnalysisDashboard() {
       setChatMessages([...chatMessages, { role: "user", content: chatInput }]);
       setChatInput("");
       setTimeout(() => {
-        setChatMessages(prev => [...prev, { role: "ai", content: "Processing your request..." }]);
+        setChatMessages((prev: ChatMessage[]) => [...prev, { role: "ai", content: "Processing your request..." }]);
       }, 500);
     }
   };
@@ -46,12 +70,38 @@ export function AIAnalysisDashboard() {
     );
   }
 
-  const { 
-    summary,
-    anomaly_detection: anomalyDetection,
-    threat_analysis: threatAnalysis,
-    evidence_summary: evidenceSummary 
-  } = analysisResults;
+  // Map API response to expected dashboard data structure
+  const summary = {
+    total_anomalies_found: analysisResults.files_analyzed?.reduce((sum: number, file: AnalyzedFile) => 
+      sum + (file.anomalies?.length || 0), 0) || 0,
+    total_files_analyzed: analysisResults.files_analyzed?.length || 0,
+    overall_severity_score: 50, // Default to medium; calculate based on your criteria
+    key_findings: analysisResults.files_analyzed?.flatMap((file: AnalyzedFile) => 
+      file.anomalies?.map((anomaly: Anomaly) => anomaly.description || JSON.stringify(anomaly))
+    ) || []
+  };
+
+  const anomalyDetection = {
+    timeline: analysisResults.files_analyzed?.map((file: AnalyzedFile, index: number) => ({
+      time: new Date(analysisResults.timestamp || Date.now()).toLocaleTimeString(),
+      events: file.anomalies?.length || 0,
+      anomalies: file.anomalies?.filter((a: Anomaly) => a.severity === 'HIGH')?.length || 0
+    })) || []
+  };
+
+  const threatAnalysis = {
+    categories: [
+      { category: 'Malware', value: analysisResults.ml_insights?.length || 0 },
+      { category: 'Network', value: analysisResults.threat_intel?.length || 0 },
+      { category: 'Access', value: analysisResults.suspicious_entries?.length || 0 },
+      { category: 'Data', value: analysisResults.infection_indicators?.length || 0 }
+    ]
+  };
+
+  const evidenceSummary = analysisResults.files_analyzed?.map((file: AnalyzedFile) => ({
+    name: file.filename,
+    count: file.anomalies?.length || 0
+  })) || [];
 
   return (
     <div className="p-6">
@@ -225,7 +275,7 @@ export function AIAnalysisDashboard() {
 
           {/* Chat Messages */}
           <div className="flex-1 overflow-y-auto space-y-4 mb-4">
-            {chatMessages.map((msg, index) => (
+            {chatMessages.map((msg: ChatMessage, index: number) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, y: 10 }}
