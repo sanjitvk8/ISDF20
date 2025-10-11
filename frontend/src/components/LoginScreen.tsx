@@ -12,8 +12,6 @@ interface LoginScreenProps {
 export function LoginScreen({ onLogin }: LoginScreenProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("investigator");
-  const [mfa, setMfa] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,49 +91,13 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.5 }}
-          >
-            <label className="block text-sm mb-2 text-[#E6E8EB]">Role</label>
-            <div className="relative">
-              <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#00FFB3]" />
-              <select
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-                className="w-full pl-11 pr-4 py-3 bg-[rgba(28,31,38,0.8)] border border-[rgba(0,255,179,0.3)] rounded-lg focus:border-[#00FFB3] focus:outline-none focus:shadow-[0_0_15px_rgba(0,255,179,0.3)] transition-all text-[#E6E8EB] appearance-none"
-              >
-                <option value="investigator">Investigator</option>
-                <option value="admin">Admin</option>
-                <option value="analyst">Analyst</option>
-              </select>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.6 }}
-          >
-            <label className="block text-sm mb-2 text-[#E6E8EB]">MFA Token</label>
-            <input
-              type="text"
-              value={mfa}
-              onChange={(e) => setMfa(e.target.value)}
-              className="w-full px-4 py-3 bg-[rgba(28,31,38,0.8)] border border-[rgba(0,255,255,0.2)] rounded-lg focus:border-[#00FFFF] focus:outline-none focus:shadow-[0_0_15px_rgba(0,255,255,0.3)] transition-all text-[#E6E8EB] text-center tracking-widest"
-              placeholder="000000"
-              maxLength={6}
-            />
-          </motion.div>
-
-          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.7 }}
             className="pt-4"
           >
             <GlowButton type="submit" className="w-full">
-              Enter Command Center
+              Login
             </GlowButton>
           </motion.div>
         </form>
