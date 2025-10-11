@@ -170,3 +170,59 @@ def get_ollama_analysis(analysis_data, model: str = 'mistral'):
             "threat_intelligence_insights": "",
             "incident_response_recommendations": []
         }
+
+
+def get_forensai_reply(user_message: str, model: str = 'mistral') -> dict:
+    """
+    Query local Ollama (mistral) to produce a ForensAI chat reply focused on describing the platform.
+    Returns a dict with either {'reply': '<text>'} or {'error': '<message>'}.
+    """
+    system_description = (
+        "ForensAI is a web-based digital forensics dashboard that ingests evidence files (pcap, logs, "
+        "emails, memory dumps) via an upload interface, analyzes them using built-in analyzers, applies "
+        "ML-based anomaly detection, correlates cross-file patterns, and enriches findings with threat "
+        "intelligence. It generates interactive visualizations, risk distribution charts, and produces "
+        "forensic reports (TXT/PDF). The backend exposes endpoints for file upload (/upload) and report "
+        "generation. The frontend includes modules for Evidence Intake, AI Analysis Dashboard, Chain of Custody, "
+        "Timeline Reconstruction, and Threat Intelligence. ForensAI answers questions about how the platform "
+        "works, recommended incident response steps, and details about analysis pipelines. Provide full, accurate, "
+        "and actionable information about the platform when asked."
+    )
+
+    prompt = (
+        "You are ForensAI, an assistant that only answers questions about the ForensAI web platform.\n"
+        "Use the following system description when replying. Be detailed and include architecture, features, data flow, and common usage.\n\n"
+        f"System description:\n{system_description}\n\n"
+        f"User question:\n{user_message}\n\n"
+        "Provide a detailed, helpful, and accurate response focused solely on the platform and how it works."
+    )
+
+    payload = {"model": model, "prompt": prompt, "stream": False}
+    try:
+        resp = requests.post(OLLAMA_API_URL, json=payload, headers={"Content-Type": "application/json"}, timeout=60)
+    except requests.exceptions.RequestException as e:
+        return {"error": f"Failed to connect to Ollama at {OLLAMA_API_URL}: {e}"}
+
+    if not (200 <= resp.status_code < 300):
+        return {"error": f"Ollama returned status {resp.status_code}: {resp.text}"}
+
+    # Attempt to parse JSON; if not JSON return raw text
+    try:
+        data = resp.json()
+    except Exception:
+        return {"reply": resp.text}
+
+    # Extract reply text from common keys
+    if isinstance(data, dict):
+        for k in ("response", "output", "text", "result"):
+            if k in data and isinstance(data[k], str):
+                return {"reply": data[k]}
+        # fallback: concatenate string values
+        text = "\n".join([str(v) for v in data.values() if isinstance(v, str)])
+        if text:
+            return {"reply": text}
+
+    if isinstance(data, str):
+        return {"reply": data}
+
+    return {"error": "Unexpected response shape from Ollama"}

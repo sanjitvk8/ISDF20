@@ -16,18 +16,144 @@ export function ForensAIChat() {
     "Correlate threats",
   ];
 
+  const OLLAMA_URL = 'http://localhost:11434/api/generate';
+  const systemDescription = `You are ForensAI, an assistant that ONLY answers questions about the ForensAI platform (its features, architecture, data flows, modules, and usage). Provide short, factual answers: 1-3 sentences maximum. Answer only what is explicitly asked — do not add extra details or recommendations unless requested. If the user asks for more detail, wait for a follow-up request.`;
+
   const sendMessage = () => {
     if (input.trim()) {
-      setMessages([...messages, { role: "user", content: input }]);
+      const userText = input.trim();
+      setMessages(prev => [...prev, { role: "user", content: userText }]);
       setInput("");
-      
-      // Simulate AI response
-      setTimeout(() => {
-        setMessages(prev => [
-          ...prev,
-          { role: "ai", content: "I'm processing your request. This is a demo response showing how ForensAI would analyze and respond to your query with detailed forensic insights." }
-        ]);
-      }, 1000);
+
+      const prompt = `${systemDescription}\n\nUser: ${userText}\n\nRespond in detail:`;
+
+      // Direct call to local Ollama with streaming support (NDJSON)
+      fetch(OLLAMA_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'mistral', prompt, stream: true })
+      })
+        .then(async (res) => {
+          if (!res.ok) {
+            const text = await res.text();
+            throw new Error(`Ollama HTTP ${res.status}: ${text}`);
+          }
+
+          // If the response is a streamed body (NDJSON), read it incrementally
+          if (!res.body) {
+            // No stream support: fall back to reading full text
+            const text = await res.text();
+            try {
+              const data = JSON.parse(text);
+              const reply = data.response || data.output || data.text || data.result || JSON.stringify(data);
+              setMessages(prev => [...prev, { role: 'ai', content: reply }] );
+            } catch (e) {
+              setMessages(prev => [...prev, { role: 'ai', content: text }] );
+            }
+            return;
+          }
+
+          // Add a placeholder AI message which we'll update as chunks arrive
+          setMessages(prev => [...prev, { role: 'ai', content: '' }]);
+
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+
+            // Split into lines. Ollama emits NDJSON lines; process complete lines only.
+            const lines = buffer.split('\n');
+            // Keep the last (possibly incomplete) line in buffer
+            buffer = lines.pop() || '';
+
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed) continue;
+              // Some implementations may prefix with "data: "; strip if present
+              const jsonText = trimmed.startsWith('data:') ? trimmed.replace(/^data:\s*/, '') : trimmed;
+              try {
+                const obj = JSON.parse(jsonText);
+                // Extract possible text chunk
+                const chunk = obj.response || obj.output || obj.text || obj.result || obj.data || '';
+                if (typeof chunk === 'string' && chunk.length > 0) {
+                  // Append chunk to last AI message
+                  setMessages(prev => {
+                    const copy = [...prev];
+                    // Find last ai message index (should be the placeholder we added)
+                    let idx = -1;
+                    for (let i = copy.length - 1; i >= 0; i--) {
+                      if (copy[i].role === 'ai') { idx = i; break; }
+                    }
+                    if (idx === -1) {
+                      // fallback: push new ai message
+                      copy.push({ role: 'ai', content: chunk });
+                    } else {
+                      copy[idx] = { ...copy[idx], content: (copy[idx].content || '') + chunk };
+                    }
+                    return copy;
+                  });
+                }
+
+                // If Ollama marks done, we could break early (some implementations send done:true)
+                if (obj.done === true) {
+                  // consume remaining buffer later
+                }
+              } catch (err) {
+                // Not JSON — append raw text as fallback
+                setMessages(prev => {
+                  const copy = [...prev];
+                  let idx = -1;
+                  for (let i = copy.length - 1; i >= 0; i--) {
+                    if (copy[i].role === 'ai') { idx = i; break; }
+                  }
+                  if (idx === -1) copy.push({ role: 'ai', content: jsonText });
+                  else copy[idx] = { ...copy[idx], content: (copy[idx].content || '') + jsonText };
+                  return copy;
+                });
+              }
+            }
+          }
+
+          // After stream ends, if there's leftover buffer try to parse it
+          if (buffer.trim()) {
+            try {
+              const obj = JSON.parse(buffer);
+              const chunk = obj.response || obj.output || obj.text || obj.result || obj.data || '';
+              if (chunk) {
+                setMessages(prev => {
+                  const copy = [...prev];
+                  let idx = -1;
+                  for (let i = copy.length - 1; i >= 0; i--) {
+                    if (copy[i].role === 'ai') { idx = i; break; }
+                  }
+                  if (idx === -1) copy.push({ role: 'ai', content: chunk });
+                  else copy[idx] = { ...copy[idx], content: (copy[idx].content || '') + chunk };
+                  return copy;
+                });
+              }
+            } catch (e) {
+              // append leftover raw text
+              setMessages(prev => {
+                const copy = [...prev];
+                let idx = -1;
+                for (let i = copy.length - 1; i >= 0; i--) {
+                  if (copy[i].role === 'ai') { idx = i; break; }
+                }
+                if (idx === -1) copy.push({ role: 'ai', content: buffer });
+                else copy[idx] = { ...copy[idx], content: (copy[idx].content || '') + buffer };
+                return copy;
+              });
+            }
+          }
+        })
+        .catch((err) => {
+          console.error('ForensAI chat error', err);
+          setMessages(prev => [...prev, { role: 'ai', content: `ForensAI error: ${err.message}.\nIf you see a CORS error, run this UI from the same origin as Ollama or enable CORS on Ollama.` }]);
+        });
     }
   };
 

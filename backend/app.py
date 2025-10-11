@@ -14,6 +14,8 @@ from utils.ml_anomaly_detector import ml_anomaly_detection, pattern_correlation
 from utils.threat_intel import check_ip_reputation
 from utils.advanced_report import create_risk_distribution_chart
 from utils.gemini_analyzer import get_gemini_analysis
+from utils.ollama_analyzer import get_ollama_analysis
+from utils.ollama_analyzer import get_forensai_reply
 import hashlib
 
 # ------------------------------------------------------------
@@ -162,9 +164,14 @@ def upload_files():
         analysis_results['chart_base64'] = None
         analysis_results['chart_filename'] = None
 
-    # Get AI-powered analysis from Gemini
-    gemini_insights = get_gemini_analysis(analysis_results)
-    analysis_results.update(gemini_insights)
+    # Get AI-powered analysis from local Ollama (mistral)
+    try:
+        ollama_insights = get_ollama_analysis(analysis_results)
+        # get_ollama_analysis returns a dict similar to Gemini helper; merge if present
+        if isinstance(ollama_insights, dict):
+            analysis_results.update(ollama_insights)
+    except Exception as e:
+        analysis_results['ai_analysis_error'] = f'Ollama analysis failed: {e}'
 
     return jsonify(analysis_results)
 
@@ -176,6 +183,18 @@ def generate_report_endpoint():
     report_format = data.get('format', 'txt')
     filename = generate_report(data, report_format)
     return send_file(filename, as_attachment=True)
+
+
+@app.route('/forensai/chat', methods=['POST'])
+def forensai_chat():
+    """Proxy endpoint: receives {'message': '<text>'} and returns Ollama reply."""
+    data = request.json or {}
+    message = data.get('message')
+    if not message:
+        return jsonify({'error': 'No message provided'}), 400
+
+    reply = get_forensai_reply(message)
+    return jsonify(reply)
 
 
 # ------------------------------------------------------------
