@@ -13,6 +13,7 @@ import { ReportGenerator } from "./components/ReportGenerator";
 import { ChainOfCustody } from "./components/ChainOfCustody";
 import { Settings } from "./components/Settings";
 import { UserManagement } from "./components/UserManagement";
+import { CaseDetails } from "./components/CaseDetails";
 
 type AuthStep = "login" | "mfa" | "authenticated";
 
@@ -122,6 +123,7 @@ const AppContent = () => {
           <Route path="analysis" element={<AIAnalysisDashboard />} />
           <Route path="timeline" element={<TimelineReconstruction />} />
           <Route path="cases" element={<CaseManagement columns={columns} setColumns={setColumns} />} />
+          <Route path="cases/:caseId" element={<CaseDetails />} />
           <Route path="threats" element={<ThreatIntelligence />} />
           <Route path="reports" element={<ReportGenerator />} />
           <Route path="custody" element={<ChainOfCustody />} />

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion } from "motion/react";
+import { useNavigate } from "react-router-dom";
 import { StatusChip } from "./StatusChip";
 import { User, MessageCircle, Paperclip, Calendar } from "lucide-react";
 
@@ -27,6 +28,7 @@ interface CaseManagementProps {
 
 export function CaseManagement({ columns, setColumns }: CaseManagementProps) {
   const [draggedCase, setDraggedCase] = useState<{ columnId: string; caseId: string } | null>(null);
+  const navigate = useNavigate();
 
   const handleDragStart = (columnId: string, caseId: string) => {
     setDraggedCase({ columnId, caseId });
@@ -110,7 +112,8 @@ export function CaseManagement({ columns, setColumns }: CaseManagementProps) {
                   transition={{ delay: index * 0.05 }}
                   draggable
                   onDragStart={() => handleDragStart(column.id, caseItem.id)}
-                  className="bg-[rgba(0,0,0,0.3)] border border-[rgba(0,255,255,0.1)] rounded-xl p-4 cursor-move hover:border-[rgba(0,255,255,0.4)] hover:shadow-[0_0_15px_rgba(0,255,255,0.2)] transition-all"
+                  onClick={() => navigate(`/cases/${caseItem.id}`, { state: { caseItem: { ...caseItem, status: column.id } } })}
+                  className="bg-[rgba(0,0,0,0.3)] border border-[rgba(0,255,255,0.1)] rounded-xl p-4 cursor-pointer hover:border-[rgba(0,255,255,0.4)] hover:shadow-[0_0_15px_rgba(0,255,255,0.2)] transition-all"
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div>
