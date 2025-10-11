@@ -65,19 +65,28 @@ export function DashboardHome({ onNavigate, onCreateCase }: DashboardHomeProps) 
             <h3 className="text-[#E6E8EB]">Recent Cases</h3>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="text-sm px-4 py-2 bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 rounded-md">
+                <GlowButton className="text-sm px-4 py-2 flex items-center gap-2">
                   <Plus className="w-4 h-4 inline mr-2" />
                   New
-                </button>
+                </GlowButton>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="bg-[rgba(28,31,38,0.9)] border-[rgba(0,255,255,0.3)] text-white">
-                <DropdownMenuItem onSelect={() => setDialogOpen(true)}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Create Investigation
+              <DropdownMenuContent
+                className="min-w-[180px] bg-gradient-to-br from-[#1C1F26] via-[#23263A] to-[#1C1F26] border border-cyan-400 shadow-lg rounded-xl p-2 text-white"
+                style={{ boxShadow: '0 4px 24px rgba(0,255,255,0.15)' }}
+              >
+                <DropdownMenuItem
+                  onSelect={() => onNavigate("CaseManagement")}
+                  className="flex items-center gap-2 px-4 py-3 rounded-lg hover:bg-cyan-900/30 transition-colors cursor-pointer"
+                >
+                  <Plus className="w-4 h-4 mr-2 text-cyan-400" />
+                  <span className="font-semibold text-cyan-200">Create Investigation</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => onNavigate("intake")}>
-                  <Upload className="w-4 h-4 mr-2" />
-                  Upload Evidence
+                <DropdownMenuItem
+                  onSelect={() => onNavigate("Evidenceintake.tsx")}
+                  className="flex items-center gap-2 px-4 py-3 rounded-lg hover:bg-cyan-900/30 transition-colors cursor-pointer"
+                >
+                  <Upload className="w-4 h-4 mr-2 text-cyan-400" />
+                  <span className="font-semibold text-cyan-200">Upload Evidence</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
