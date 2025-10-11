@@ -13,6 +13,7 @@ venv_linux/
 /backend/venv_linux/
 /backend/venv/
 /backend/.venv/
+/backend/.env/
 
 # Python compiled files and cache
 __pycache__/
