@@ -137,7 +137,7 @@ const AppContent = () => {
           <Route path="cases" element={<CaseManagement columns={columns} setColumns={setColumns} />} />
           <Route path="cases/:caseId" element={<CaseDetails />} />
           {/* ThreatIntelligence route removed */}
-          <Route path="reports" element={<ReportsChooser columns={columns} />} />
+          <Route path="reports" element={<ReportsChooser />} />
           <Route path="reports/generate" element={<ReportGenerator />} />
           <Route path="custody" element={<ChainOfCustody />} />
           <Route path="settings" element={<Settings />} />
