@@ -324,6 +324,6 @@ Last Updated: October 12, 2025
 
 ***
 
-Built with by team Root@Hackers ❤️ for cybersecurity investigators worldwide
+Built by team Root@Hackers with ❤️ for cybersecurity investigators worldwide
 
 ***
